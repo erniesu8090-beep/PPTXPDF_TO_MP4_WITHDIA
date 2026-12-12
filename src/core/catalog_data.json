@@ -1,0 +1,435 @@
+{
+  "MASCOT_PRESETS": {
+    "male_engineer": {
+      "name": "男性工安工程師 (CPC 安全帽)",
+      "roleText": "使用來源中定義的男性 Q版工程師角色（戴有 CPC 標誌黃色安全帽）作為全簡報視覺主角",
+      "promptSnippet": "a friendly adult male safety engineer with short dark hair, yellow safety helmet with a reserved CPC logo patch, slate-blue long-sleeve coveralls with reflective strips, brown safety boots, and a small closed inspection clipboard"
+    },
+    "female_engineer": {
+      "name": "女性工安工程師 (CPC 安全帽)",
+      "roleText": "使用來源中定義的女性 Q版工程師角色（戴有 CPC 標誌黃色安全帽）作為全簡報視覺主角",
+      "promptSnippet": "a friendly adult female safety engineer with dark hair secured under a yellow safety helmet with a reserved CPC logo patch, slate-blue long-sleeve coveralls with reflective strips, brown safety boots, and a small closed inspection clipboard"
+    },
+    "male_manager": {
+      "name": "男性商業顧問/PM",
+      "roleText": "使用來源中定義的男性 Q版商業顧問角色作為全簡報視覺主角",
+      "promptSnippet": "an approachable adult male business consultant with neatly side-parted dark hair, navy suit, ivory shirt, muted teal tie, brown shoes, and a slim tablet held at waist level"
+    },
+    "female_manager": {
+      "name": "女性商業顧問/PM",
+      "roleText": "使用來源中定義的女性 Q版商業顧問角色作為全簡報視覺主角",
+      "promptSnippet": "an approachable adult female business consultant with a neat dark bob, navy blazer and matching trousers, ivory blouse, muted teal scarf, brown low-heeled shoes, and a slim tablet held at waist level"
+    },
+    "male_teacher": {
+      "name": "男性科普講師",
+      "roleText": "使用來源中定義的男性 Q版科普講師角色作為全簡報視覺主角",
+      "promptSnippet": "a warm adult male science educator with short chestnut hair, round glasses, cream shirt, sage-green knitted vest, charcoal trousers, brown shoes, and a short presentation pointer"
+    },
+    "female_teacher": {
+      "name": "女性科普講師",
+      "roleText": "使用來源中定義的女性 Q版科普講師角色作為全簡報視覺主角",
+      "promptSnippet": "a warm adult female science educator with shoulder-length chestnut hair, round glasses, sage-green blazer over a cream blouse, charcoal trousers, brown shoes, and a short presentation pointer"
+    },
+    "neutral_robot": {
+      "name": "可愛 AI 機器人夥伴",
+      "roleText": "使用來源中定義的可愛 AI 浮空機器人夥伴作為全簡報視覺主角",
+      "promptSnippet": "a friendly compact floating AI robot with a rounded ivory shell, cyan accent panels, two simple blue oval eyes on a dark face screen, two short articulated arms, and a small circular hover base; no human legs"
+    },
+    "cpc_oli": {
+      "name": "中油歐力",
+      "roleText": "中油歐力吉祥物（品牌形象與企業宣導）",
+      "promptSnippet": "a cute chibi white water-drop shaped mascot character (CPC Oli) wearing a white teardrop hood and white bodysuit, big expressive dark eyes with a cheerful smile, a light-blue mini cape and bow tie around the neck, and a circular blue-and-red torch emblem on the chest matching the supplied reference image"
+    }
+  },
+  "MASCOT_ROLE_MAP": {
+    "男性 Q版工程師": "male_engineer",
+    "女性 Q版工程師": "female_engineer",
+    "男性 Q版商業顧問/PM": "male_manager",
+    "女性 Q版商業顧問/PM": "female_manager",
+    "男性 Q版科普講師": "male_teacher",
+    "女性 Q版科普講師": "female_teacher",
+    "可愛 AI 浮空機器人": "neutral_robot"
+  },
+  "MASCOT_CATALOG": [
+    [
+      "cpc_oli",
+      "💧",
+      "中油歐力",
+      "品牌吉祥物 / 企業宣導"
+    ],
+    [
+      "male_engineer",
+      "👷",
+      "工安工程師・男",
+      "工安培訓 / 現場作業"
+    ],
+    [
+      "female_engineer",
+      "👷‍♀️",
+      "工安工程師・女",
+      "工安培訓 / 現場作業"
+    ],
+    [
+      "male_manager",
+      "👨‍💼",
+      "商業顧問・男",
+      "專案管理 / 商務提案"
+    ],
+    [
+      "female_manager",
+      "👩‍💼",
+      "商業顧問・女",
+      "專案管理 / 商務提案"
+    ],
+    [
+      "male_teacher",
+      "👨‍🏫",
+      "科普講師・男",
+      "教育訓練 / 知識解說"
+    ],
+    [
+      "female_teacher",
+      "👩‍🏫",
+      "科普講師・女",
+      "教育訓練 / 知識解說"
+    ],
+    [
+      "neutral_robot",
+      "🤖",
+      "AI 機器人",
+      "科技應用 / 數位轉型"
+    ],
+    [
+      "researcher",
+      "🧑‍🔬",
+      "科學研究員",
+      "研究成果 / 實驗解說",
+      "a curious adult scientist with short dark hair, clear safety goggles, white lab coat over a lavender shirt, charcoal trousers, closed shoes, and one capped laboratory flask held upright"
+    ],
+    [
+      "medical_educator",
+      "🧑‍⚕️",
+      "醫療衛教講師",
+      "健康教育 / 照護培訓",
+      "a reassuring adult healthcare educator with neatly tied dark hair, teal scrubs, white closed shoes, a navy stethoscope, and one closed cream-colored health education booklet"
+    ],
+    [
+      "data_analyst",
+      "🧑‍💻",
+      "數據分析師",
+      "數據報告 / 趨勢解析",
+      "an attentive adult data analyst with short wavy dark hair, round glasses, navy cardigan over a cream shirt, charcoal trousers, white sneakers, and a tablet showing three simple teal bars without numbers"
+    ],
+    [
+      "eco_advisor",
+      "🌱",
+      "永續顧問",
+      "ESG 提案 / 環境教育",
+      "an approachable adult sustainability advisor with short chestnut hair, sage-green field jacket, cream shirt, tan trousers, brown walking shoes, and one terracotta pot containing a two-leaf seedling"
+    ],
+    [
+      "owl_guide",
+      "🦉",
+      "智慧貓頭鷹",
+      "知識導讀 / 學習陪伴",
+      "a wise small owl mascot with a round warm-brown feathered body, cream facial discs and belly, large amber eyes, round glasses, a small navy bow tie, two wings, two feet, and one closed teal book tucked under a wing"
+    ],
+    [
+      "fox_guide",
+      "🦊",
+      "探險狐狸嚮導",
+      "故事引導 / 流程探索",
+      "a curious upright fox mascot with orange fur, cream muzzle and chest, dark-brown paws, pointed ears, one bushy white-tipped tail, a teal scarf, a small tan explorer backpack, and one folded map with abstract lines and no lettering"
+    ]
+  ],
+  "MASCOT_STYLE_DETAILS": {
+    "2.5D 3D Isometric 立體卡片去背風": {
+      "icon": "🧊",
+      "img": "images/female_engineer_isometric.png",
+      "tags": [
+        "3D Isometric",
+        "去背透卡",
+        "科技現代"
+      ],
+      "desc": "💡 視覺特色：極具現代科技感的 3D 微縮幾何場景，角色與物件具備立體去背質感，視覺焦點清晰突出。",
+      "snippet": "2.5D stylized illustration, isometric-inspired orthographic perspective with minimal foreshortening, rounded dimensional forms, restrained material detail, soft diffuse lighting and subtle ambient shading; avoid photorealism",
+      "color": "#a55eea"
+    },
+    "3D Q版柔光微縮模型風": {
+      "icon": "🧸",
+      "img": "images/male_manager_clay.png",
+      "tags": [
+        "Q版盲盒",
+        "柔光黏土",
+        "親和療癒"
+      ],
+      "desc": "💡 視覺特色：圓潤可愛的盲盒公仔/黏土模型質感，帶有溫和攝影柔光與軟膠質感，極具親和力與視覺趣味感。",
+      "snippet": "3D chibi figurine with matte soft-clay texture, rounded sculpted forms, restrained surface detail, soft studio key light and gentle fill light; no glossy plastic, metallic skin or realistic pores",
+      "color": "#00d2d3"
+    },
+    "扁平簡約質感幾何風": {
+      "icon": "📐",
+      "img": "images/neutral_robot_flat.png",
+      "tags": [
+        "Flat Vector",
+        "商務極簡",
+        "專業俐落"
+      ],
+      "desc": "💡 視覺特色：乾淨優雅的極簡向量插畫，色塊清晰、線條精緻，適合嚴謹的商業簡報、顧問提案與數據報告。",
+      "snippet": "Flat vector design, clean geometric silhouettes, solid color fills, consistent minimal outlines and a restrained corporate palette; no gradients, volumetric shading, 3D rendering, photographic lighting or texture",
+      "color": "#ff9f43"
+    },
+    "溫馨手繪水彩風格": {
+      "icon": "🎨",
+      "img": "images/male_engineer_watercolor.png",
+      "tags": [
+        "Hand-drawn",
+        "人文水彩",
+        "溫暖故事"
+      ],
+      "desc": "💡 視覺特色：富有人文溫度的水彩渲染與手繪筆觸，色彩柔和自然，特別適合教育培訓、公益宣導與故事演講。",
+      "snippet": "Warm watercolor texture contained within the character silhouette, hand-drawn contours, subtle pigment variation and a soft pastel palette; preserve readable facial features and clean outer edges, with no background washes, paint splashes, 3D rendering or glossy surfaces",
+      "color": "#2ecc71"
+    }
+  },
+  "DESIGN_STYLES": {
+    "auto_detect": {
+      "key": "auto_detect",
+      "name": "自動推導風格 (讓 NBLM 自己決定)",
+      "icon": "🪄",
+      "category": "AI 智慧推導 / 自由決策",
+      "desc": "不指定特定的 Hex 色號與風格，由 NotebookLM 根據來源文件內容主題（如科技、醫學、財務、教學）自動推理並定義最適切的全域設計規範。",
+      "color_scheme": {
+        "bg": "#FFFFFF (AI推導)",
+        "text": "#1E293B",
+        "accent": "#2563EB",
+        "secondary": "#00D2D3"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"根據來源主題自動定義形容詞1\", \"形容詞2\", \"形容詞3\"]\n  color_scheme:\n    background: \"Hex Code (AI自動推薦明亮潔淨白底)\"\n    text: \"Hex Code (高對比文字)\"\n    accent: \"Hex Code (主題重點標示色)\"\n    secondary: \"Hex Code (次要點綴色)\"\n  typography:\n    heading: \"根據主題適配之字體與樣式描述\"\n    body: \"清晰易讀內文字體\"\n  layout_rules:\n    navigation: \"適合主題之頁碼導覽形式\"\n    image_style: \"白底去背高品質圖片與圖解\"\n    decorative_elements: \"配合主題之視覺點綴元素\""
+    },
+    "corporate_pro": {
+      "key": "corporate_pro",
+      "name": "專業企業商務風格",
+      "icon": "💻",
+      "category": "高階商務 / 對外提案",
+      "desc": "明亮灰白底搭配高階藍灰與寶藍 accents，彰顯企業權威與俐落專業質感。",
+      "color_scheme": {
+        "bg": "#F8FAFC",
+        "text": "#0F172A",
+        "accent": "#2563EB",
+        "secondary": "#475569"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"明亮專業\", \"俐落沉穩\", \"企業高階\"]\n  color_scheme:\n    background: \"#F8FAFC\"\n    text: \"#0F172A\"\n    accent: \"#2563EB\"\n    secondary: \"#475569\"\n  typography:\n    heading: \"粗體現代無襯線字體，展現大氣質感\"\n    body: \"清晰易讀的現代無襯線體\"\n  layout_rules:\n    navigation: \"頁碼與當前章節標示於右上方\"\n    image_style: \"高質感白底去背 3D 微縮圖與實體物件\"\n    decorative_elements: \"極細極簡線條、極輕微陰影白底圓角卡片\""
+    },
+    "minimal_white": {
+      "key": "minimal_white",
+      "name": "白底商務簡約風格",
+      "icon": "📄",
+      "category": "簡約明亮 / 報告",
+      "desc": "純白質感背景搭配高對比藍黑主色，乾淨俐落、資訊密度極高。",
+      "color_scheme": {
+        "bg": "#FFFFFF",
+        "text": "#1A1D20",
+        "accent": "#0066FF",
+        "secondary": "#6C757D"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"極簡俐落\", \"明亮清晰\", \"專業商務\"]\n  color_scheme:\n    background: \"#FFFFFF\"\n    text: \"#1A1D20\"\n    accent: \"#0066FF\"\n    secondary: \"#6C757D\"\n  typography:\n    heading: \"黑體大標題，極簡高對比\"\n    body: \"細體內文，極佳閱讀留白\"\n  layout_rules:\n    navigation: \"簡約底部微型進度條\"\n    image_style: \"高畫質去背實物圖片\"\n    decorative_elements: \"極細分隔線、單色極簡卡片圓角邊框\""
+    },
+    "financial_exec": {
+      "key": "financial_exec",
+      "name": "白底高階財經風格",
+      "icon": "📈",
+      "category": "金融財經 / 數據報告",
+      "desc": "典雅米白配合金綠與深藍色系，適合財務報表、投資分析與權威報告。",
+      "color_scheme": {
+        "bg": "#F8F9FA",
+        "text": "#0F172A",
+        "accent": "#059669",
+        "secondary": "#3B82F6"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"高階財經\", \"數據驅動\", \"嚴謹權威\"]\n  color_scheme:\n    background: \"#F8F9FA\"\n    text: \"#0F172A\"\n    accent: \"#059669\"\n    secondary: \"#3B82F6\"\n  typography:\n    heading: \"古典襯線/高階黑體相結合\"\n    body: \"清晰等寬數據排版\"\n  layout_rules:\n    navigation: \"頁碼標記於左下角，附帶報表日期\"\n    image_style: \"專業數據圖表與金屬質感徽章\"\n    decorative_elements: \"Bento Grid 數據網格、精緻微陰影邊框\""
+    },
+    "hand_drawn_diary": {
+      "key": "hand_drawn_diary",
+      "name": "手繪日記風格+主角",
+      "icon": "✏️",
+      "category": "故事分享 / 溫馨塗鴉",
+      "desc": "溫暖紙張質感搭配手繪塗鴉與可愛主角，滿溢親和力與手作溫度。",
+      "color_scheme": {
+        "bg": "#FAF7F2",
+        "text": "#2B2D42",
+        "accent": "#E63946",
+        "secondary": "#F4A261"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"溫暖手繪\", \"日常塗鴉\", \"親和故事\"]\n  color_scheme:\n    background: \"#FAF7F2\"\n    text: \"#2B2D42\"\n    accent: \"#E63946\"\n    secondary: \"#F4A261\"\n  typography:\n    heading: \"手寫感溫柔字體風格\"\n    body: \"親切日常閱讀字體\"\n  layout_rules:\n    navigation: \"手繪小書籤頁碼標記\"\n    image_style: \"水彩插畫與手繪塗鴉主角互動\"\n    decorative_elements: \"手繪圓圈標記、便利貼卡片、紙張膠帶貼裝飾\""
+    },
+    "clay_ui": {
+      "key": "clay_ui",
+      "name": "3D 奶油 UI 科技風格",
+      "icon": "🍦",
+      "category": "前衛科技 / 產品發表",
+      "desc": "柔光黏土與圓潤 3D UI 元素，兼具科技前衛感與柔軟視效。",
+      "color_scheme": {
+        "bg": "#121824",
+        "text": "#F8FAFC",
+        "accent": "#A855F7",
+        "secondary": "#06B6D4"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"3D柔光\", \"奶油UI\", \"未來科技\"]\n  color_scheme:\n    background: \"#121824\"\n    text: \"#F8FAFC\"\n    accent: \"#A855F7\"\n    secondary: \"#06B6D4\"\n  typography:\n    heading: \"圓潤現代科技體\"\n    body: \"乾淨高透閱讀體\"\n  layout_rules:\n    navigation: \"膠囊形狀的發光進度條\"\n    image_style: \"3D Claymorphism 盲盒公仔與柔光幾何物件\"\n    decorative_elements: \"浮空立體按鈕、柔光漸層微縮邊框\""
+    },
+    "editorial_mag": {
+      "key": "editorial_mag",
+      "name": "雜誌編輯風格",
+      "icon": "📖",
+      "category": "品牌時尚 / 高訂視覺",
+      "desc": "大膽版面留白、大字體對比與質感排版，展現雜誌封面的藝術張力。",
+      "color_scheme": {
+        "bg": "#F4F1EA",
+        "text": "#111111",
+        "accent": "#D90429",
+        "secondary": "#8D99AE"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"雜誌排版\", \"高訂典雅\", \"大膽留白\"]\n  color_scheme:\n    background: \"#F4F1EA\"\n    text: \"#111111\"\n    accent: \"#D90429\"\n    secondary: \"#8D99AE\"\n  typography:\n    heading: \"經典襯線大字體 (Serif Font)\"\n    body: \"優雅細緻襯線體\"\n  layout_rules:\n    navigation: \"雜誌期刊式的細小頁頭文字\"\n    image_style: \"黑白高品質攝影與去背人物寫真\"\n    decorative_elements: \"大黑體數字引言、經典雙線分隔排版\""
+    },
+    "warm_illustration": {
+      "key": "warm_illustration",
+      "name": "溫馨插畫風格",
+      "icon": "🎨",
+      "category": "科普教育 / 感性分享",
+      "desc": "柔和暖色調插畫，營造放鬆、友善且易於吸收的感性簡報氛圍。",
+      "color_scheme": {
+        "bg": "#FFF9F2",
+        "text": "#332C27",
+        "accent": "#FF8C42",
+        "secondary": "#4D908E"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"溫馨友善\", \"柔和色彩\", \"輕鬆學習\"]\n  color_scheme:\n    background: \"#FFF9F2\"\n    text: \"#332C27\"\n    accent: \"#FF8C42\"\n    secondary: \"#4D908E\"\n  typography:\n    heading: \"溫和圓體/手感字體\"\n    body: \"舒適閱讀體\"\n  layout_rules:\n    navigation: \"小圓點進度標示\"\n    image_style: \"溫馨扁平向量與水彩插畫\"\n    decorative_elements: \"柔和有機形狀色塊、植物與幾何圖案\""
+    },
+    "high_contrast": {
+      "key": "high_contrast",
+      "name": "高對比度極簡風格",
+      "icon": "⬛",
+      "category": "簡約極致 / 概念展演",
+      "desc": "純黑底高亮鮮黃或純白，極致張力，適合發布會與震撼觀點展示。",
+      "color_scheme": {
+        "bg": "#000000",
+        "text": "#FFFFFF",
+        "accent": "#FFE600",
+        "secondary": "#00F0FF"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"強烈對比\", \"極致極簡\", \"視覺震撼\"]\n  color_scheme:\n    background: \"#000000\"\n    text: \"#FFFFFF\"\n    accent: \"#FFE600\"\n    secondary: \"#00F0FF\"\n  typography:\n    heading: \"超粗黑體/幾何字體 (Bold Sans-Serif)\"\n    body: \"高對比無襯線體\"\n  layout_rules:\n    navigation: \"純黃色高亮進度方塊\"\n    image_style: \"高對比單色剪影與Neon發光去背圖\"\n    decorative_elements: \"極粗黃色邊框、大型強烈標點符號\""
+    },
+    "isometric_25d": {
+      "key": "isometric_25d",
+      "name": "2.5D 等距視角風格+主角",
+      "icon": "🧊",
+      "category": "科技架構 / 工安流程",
+      "desc": "2.5D Isometric 視角透視，適合展示系統架構、工安流程與立體場景。",
+      "color_scheme": {
+        "bg": "#0F172A",
+        "text": "#F8FAFC",
+        "accent": "#38BDF8",
+        "secondary": "#818CF8"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"2.5D透視\", \"立體幾何\", \"清晰連貫\"]\n  color_scheme:\n    background: \"#0F172A\"\n    text: \"#F8FAFC\"\n    accent: \"#38BDF8\"\n    secondary: \"#818CF8\"\n  typography:\n    heading: \"現代幾何科技體\"\n    body: \"乾淨清晰無襯線\"\n  layout_rules:\n    navigation: \"等距視角方塊導航\"\n    image_style: \"2.5D Isometric 3D 卡片與去背主角互動\"\n    decorative_elements: \"立體網格底座、高光透光玻璃卡片\""
+    },
+    "flat_illustration": {
+      "key": "flat_illustration",
+      "name": "扁平化插畫風格",
+      "icon": "🎨",
+      "category": "商業通用 / 團隊簡報",
+      "desc": "經典乾淨向量扁平風格，色彩鮮明活潑，傳達資訊精準無負擔。",
+      "color_scheme": {
+        "bg": "#F8FAFC",
+        "text": "#1E293B",
+        "accent": "#2563EB",
+        "secondary": "#F59E0B"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"活潑明亮\", \"向量扁平\", \"通用商業\"]\n  color_scheme:\n    background: \"#F8FAFC\"\n    text: \"#1E293B\"\n    accent: \"#2563EB\"\n    secondary: \"#F59E0B\"\n  typography:\n    heading: \"標準現代無襯線體\"\n    body: \"簡潔易讀體\"\n  layout_rules:\n    navigation: \"圓形步驟點進度條\"\n    image_style: \"彩色向量扁平插畫\"\n    decorative_elements: \"雙色對比幾何背景色塊\""
+    },
+    "nordic_minimal": {
+      "key": "nordic_minimal",
+      "name": "北歐簡約插畫風格",
+      "icon": "🌿",
+      "category": "自然永續 / 生活風格",
+      "desc": "大地暖灰莫蘭迪配色與北歐植物線條，呈現淡雅高級的生活質感。",
+      "color_scheme": {
+        "bg": "#F5F3EF",
+        "text": "#2D3748",
+        "accent": "#E28743",
+        "secondary": "#768A76"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"北歐極簡\", \"自然大地\", \"優雅平和\"]\n  color_scheme:\n    background: \"#F5F3EF\"\n    text: \"#2D3748\"\n    accent: \"#E28743\"\n    secondary: \"#768A76\"\n  typography:\n    heading: \"人文質感襯線體\"\n    body: \"典雅無襯線體\"\n  layout_rules:\n    navigation: \"極簡細線頁碼\"\n    image_style: \"莫蘭迪色系質感手繪插畫\"\n    decorative_elements: \"弧形幾何色塊、抽象植物線條塗鴉\""
+    },
+    "glassmorphism": {
+      "key": "glassmorphism",
+      "name": "漸層玻璃擬態風格",
+      "icon": "✨",
+      "category": "前衛設計 / Web3/新潮",
+      "desc": "炫彩霓虹漸層與毛玻璃透光質感，營造未來感的極致視覺體驗。",
+      "color_scheme": {
+        "bg": "#0F0C29",
+        "text": "#FFFFFF",
+        "accent": "#F72585",
+        "secondary": "#4CC9F0"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"玻璃擬態\", \"夢幻漸層\", \"前衛現代\"]\n  color_scheme:\n    background: \"#0F0C29\"\n    text: \"#FFFFFF\"\n    accent: \"#F72585\"\n    secondary: \"#4CC9F0\"\n  typography:\n    heading: \"未來感漸層字體\"\n    body: \"高透亮無襯線體\"\n  layout_rules:\n    navigation: \"發光玻璃按鈕導航\"\n    image_style: \"半透明毛玻璃卡片與Neon漸層物件\"\n    decorative_elements: \"微光模糊光圈、半透明透光邊框\""
+    },
+    "gamified_ui": {
+      "key": "gamified_ui",
+      "name": "教育型遊戲UI風格+主角",
+      "icon": "🎮",
+      "category": "趣味學習 / 闖關培訓",
+      "desc": "遊戲化關卡 UI、血條/積分元素與互動主角，大幅提升學習專注度。",
+      "color_scheme": {
+        "bg": "#1E1B4B",
+        "text": "#FFFFFF",
+        "accent": "#F59E0B",
+        "secondary": "#10B981"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"趣味遊戲\", \"像素UI\", \"生動學習\"]\n  color_scheme:\n    background: \"#1E1B4B\"\n    text: \"#FFFFFF\"\n    accent: \"#F59E0B\"\n    secondary: \"#10B981\"\n  typography:\n    heading: \"遊戲卡牌風格粗字體\"\n    body: \"清晰像素感/無襯線體\"\n  layout_rules:\n    navigation: \"闖關地圖與等級進度條\"\n    image_style: \"遊戲像素風/Q版角色RPG動態姿態\"\n    decorative_elements: \"金幣徽章、星級成就卡片、遊戲血條框\""
+    },
+    "chemical_process": {
+      "key": "chemical_process",
+      "name": "化工製程與實驗科學風格",
+      "icon": "🧪",
+      "category": "化工工程 / 製程解析",
+      "desc": "清爽明亮藍白底搭配專業工程藍與青綠重點色，清晰展現化工反應、流體力學與實驗製程。",
+      "color_scheme": {
+        "bg": "#F4F8FA",
+        "text": "#0F172A",
+        "accent": "#0284C7",
+        "secondary": "#0D9488"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"明亮潔淨\", \"工程專業\", \"清晰條理\"]\n  color_scheme:\n    background: \"#F4F8FA\"\n    text: \"#0F172A\"\n    accent: \"#0284C7\"\n    secondary: \"#0D9488\"\n  typography:\n    heading: \"專業工程無襯線黑體\"\n    body: \"清晰易讀技術字體\"\n  layout_rules:\n    navigation: \"簡約藍色製程流向線條進度條\"\n    image_style: \"高解析度白底去背 3D 分子結構與反應器圖\"\n    decorative_elements: \"極細青藍製程線條、白底資訊卡片圓角框\""
+    },
+    "safety_risk": {
+      "key": "safety_risk",
+      "name": "工安事故分析與警示風格",
+      "icon": "⚠️",
+      "category": "工安檢討 / 事故分析",
+      "desc": "明亮潔淨米白底搭配警示紅與安全橙，條理分明、焦點集中，極利於工安案例檢討與避險演練。",
+      "color_scheme": {
+        "bg": "#FAF9F6",
+        "text": "#1E1E1E",
+        "accent": "#DC2626",
+        "secondary": "#D97706"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"明亮聚焦\", \"條理清晰\", \"風險警示\"]\n  color_scheme:\n    background: \"#FAF9F6\"\n    text: \"#1E1E1E\"\n    accent: \"#DC2626\"\n    secondary: \"#D97706\"\n  typography:\n    heading: \"醒目無襯線黑體\"\n    body: \"極佳閱讀條理體\"\n  layout_rules:\n    navigation: \"簡約黃紅警示小點標示\"\n    image_style: \"白底去背安全防具與事故示意圖\"\n    decorative_elements: \"細邊框警示卡片、清晰風險時間軸、紅黃高亮劃重點\""
+    },
+    "science_research": {
+      "key": "science_research",
+      "name": "科普研究與技術解密風格",
+      "icon": "🔬",
+      "category": "學術科普 / 技術拆解",
+      "desc": "實驗室明亮白底搭配研究藍與翡翠綠，圖文並茂，極利於科普解密與複雜技術說明。",
+      "color_scheme": {
+        "bg": "#F8FAFC",
+        "text": "#0F172A",
+        "accent": "#0284C7",
+        "secondary": "#059669"
+      },
+      "presetYaml": "global_design_specification:\n  atmosphere: [\"技術拆解\", \"圖解科普\", \"清晰可視\"]\n  color_scheme:\n    background: \"#F8FAFC\"\n    text: \"#0F172A\"\n    accent: \"#0284C7\"\n    secondary: \"#059669\"\n  typography:\n    heading: \"科研現代黑體大標題\"\n    body: \"清晰易讀技術內文\"\n  layout_rules:\n    navigation: \"步驟拆解點陣導覽條\"\n    image_style: \"高解析度技術拆解圖與科研實驗設備\"\n    decorative_elements: \"引線標註框 (Callout Lines)、數據對比卡片、實驗流程圖塊\""
+    }
+  }
+}

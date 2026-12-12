@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPTXPDF_TO_MP4_WITHDIA 簡報轉有聲影片工作台</title>
+  <link rel="icon" type="image/x-icon" href="/static/assets/app_icon.ico" />
+  <link rel="icon" type="image/png" href="/static/assets/app_icon.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>:focus-visible { outline: 2px solid #5FA081; outline-offset: 2px; }</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">v1.0</span>
+        <div>
+          <h1>簡報轉有聲影片工作台</h1>
+          <p class="subtitle">NotebookLM 自動化生成、縮圖排頁補錯字與影片製作工坊銜接</p>
+        </div>
+      </div>
+      <div class="auth-panel">
+        <button id="btn-toggle-theme" class="btn btn-secondary btn-sm" type="button" title="切換深森林松綠／暖米白紙感主題">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <span id="theme-toggle-label">切換暖米白</span>
+        </button>
+        <span id="auth-badge" class="status-pill status-checking">檢查 NBLM 連線中…</span>
+        <span id="auth-detail" class="auth-detail"></span>
+        <button id="btn-check-auth" class="btn btn-secondary" type="button">重新檢查</button>
+        <button id="btn-login-auth" class="btn btn-primary" type="button">重新登入</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="工作台階段">
+    <div class="stepper-inner">
+      <div class="step active"><span class="step-num">1</span>起跑設定與角色圖庫</div>
+      <div class="step active"><span class="step-num">2</span>NBLM 平行生簡報</div>
+      <div class="step active"><span class="step-num">3</span>檢查點 1：排頁補錯字</div>
+      <div class="step active"><span class="step-num">4</span>檢查點 2：審口白送工坊</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- 階段 1A：內建角色挑選（14 種含中油歐力） -->
+    <section class="card">
+      <div class="card-header">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          步驟 1A：選擇簡報角色（14 種內建定裝圖）
+        </h2>
+        <span class="tag-moss" id="selected-char-count">未選角色（無角色・單人講解）</span>
+      </div>
+      <p class="helper-text" style="margin:0 0 12px;">點選 1 張為主角 A（單人講解）、點選 2 張為主角 A/B（自動切雙人對談）、再點一次取消；系統會自動將參考圖上傳至 NotebookLM 鎖定畫風。</p>
+
+      <div id="mascot-gallery" class="mascot-gallery" aria-label="14 種角色範例圖挑選"></div>
+    </section>
+
+    <!-- 階段 1B & 1C：風格角色口白參數 + 素材上傳啟動 -->
+    <section class="grid-two">
+      <article class="card">
+        <div class="card-header">
+          <h2>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            步驟 1B：視覺風格、角色與口白參數
+          </h2>
+          <span class="tag-muted" id="style-count-label">載入中…</span>
+        </div>
+
+        <div class="form-group">
+          <label for="style-select">視覺風格（17 款）</label>
+          <select id="style-select"></select>
+          <p id="style-desc" class="helper-text"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="mascot-style">角色畫風（4 種實圖範例，點選切換）</label>
+          <div id="mascot-style-gallery" class="style-gallery" aria-label="4 種角色畫風範例"></div>
+          <select id="mascot-style"></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mascot-mode">角色模式（與上方卡片雙向同步）</label>
+            <select id="mascot-mode">
+              <option value="none">不使用角色</option>
+              <option value="single">單主角模式</option>
+              <option value="dual">雙主角模式</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" id="mascot-pickers" hidden>
+          <div class="form-group">
+            <label for="mascot-a">主角 A</label>
+            <select id="mascot-a"></select>
+          </div>
+          <div class="form-group" id="mascot-b-wrap" hidden>
+            <label for="mascot-b">主角 B</label>
+            <select id="mascot-b"></select>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="form-group">
+          <label for="narration-topic">口白主題（留空沿用專案名稱）</label>
+          <input id="narration-topic" type="text" placeholder="例如：2026 年度智慧製造轉型報告" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="speech-mode">口白模式（雙主角自動切雙人對談）</label>
+            <select id="speech-mode">
+              <option value="single">單人講解</option>
+              <option value="dialogue">雙人對談</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="narration-speaker">講者身份</label>
+            <select id="narration-speaker"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="narration-tone">口語調性</label>
+            <select id="narration-tone"></select>
+          </div>
+          <div class="form-group">
+            <label for="narration-length">單頁字數</label>
+            <select id="narration-length"></select>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            步驟 1C：上傳素材並開始生成簡報
+          </h2>
+          <span class="tag-muted">斷點續傳</span>
+        </div>
+
+        <div class="form-group">
+          <label for="project-title">專案／筆記本名稱</label>
+          <input id="project-title" type="text" placeholder="例如：2026 年度智慧製造轉型報告" />
+        </div>
+
+        <div class="form-group">
+          <label for="source-files">上傳素材檔案（PDF / TXT / MD / DOCX）</label>
+          <input id="source-files" type="file" multiple accept=".pdf,.txt,.md,.docx" />
+        </div>
+
+        <div class="form-group">
+          <label for="source-urls">參考網址（選填，一行一個網址）</label>
+          <textarea id="source-urls" class="code-box" rows="3" placeholder="https://example.com/article"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="project-split-limit">NBLM 分段每組頁數</label>
+            <select id="project-split-limit">
+              <option value="10">10 頁</option>
+              <option value="12">12 頁</option>
+              <option value="8">8 頁</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="project-max-concurrency">同時平行生成批次數</label>
+            <select id="project-max-concurrency">
+              <option value="1">1 批（循序）</option>
+              <option value="2">2 批同時</option>
+              <option value="3" selected>3 批同時（推薦）</option>
+              <option value="4">4 批同時</option>
+              <option value="5">5 批同時</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="project-char-summary" class="helper-text">尚未勾選角色定裝圖（可於上方圖庫點選）</p>
+
+        <div class="card-actions">
+          <button id="btn-create-auto" class="btn btn-primary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            建立並自動生成簡報（NBLM）
+          </button>
+          <button id="btn-create-draft" class="btn btn-secondary" type="button">僅建立草稿（走手動匯入 PDF）</button>
+        </div>
+        <div id="project-create-error" class="alert-error" hidden></div>
+      </article>
+    </section>
+
+    <!-- 階段 2：任務進度與降級備案 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          步驟 2：任務進度、歷史專案切換與手動匯入 PDF 備案
+        </h2>
+        <div class="inline-controls">
+          <select id="project-switcher" aria-label="切換歷史專案"></select>
+          <button id="btn-refresh-project" class="btn btn-secondary" type="button">重新整理</button>
+        </div>
+      </div>
+
+      <div id="active-project-empty" class="helper-text">尚未選取專案。請於上方建立新專案，或從右上角切換歷史專案。</div>
+
+      <div id="active-project-panel" hidden>
+        <div class="status-bar">
+          <span id="proj-stage-badge" class="status-pill status-checking">setup</span>
+          <span id="proj-nb-id" class="helper-text num"></span>
+          <button id="btn-resume-project" class="btn btn-secondary" type="button">續跑自動化</button>
+        </div>
+        <div id="proj-error" class="alert-error" hidden></div>
+
+        <div id="batch-list" class="batch-list"></div>
+
+        <hr class="divider" />
+        <div class="form-group">
+          <label for="manual-pdf-files">降級備案：手動匯入多份 PDF（跳過 NBLM 限流直接進檢查點 1）</label>
+          <div class="inline-controls">
+            <input id="manual-pdf-files" type="file" multiple accept=".pdf" />
+            <button id="btn-import-pdfs" class="btn btn-secondary" type="button">匯入 PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 檢查點 1：縮圖排頁牆與錯字補丁 -->
+    <section class="card" id="checkpoint1-section" hidden>
+      <div class="card-header">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          檢查點 1：縮圖排頁牆與錯字遮罩補丁
+        </h2>
+        <div class="inline-controls">
+          <span id="cp1-summary" class="tag-moss num">尚無拆頁</span>
+          <label class="helper-text" for="cp1-dedup-threshold">去重門檻：<strong id="cp1-dedup-val" class="num">16</strong></label>
+          <input id="cp1-dedup-threshold" type="range" min="6" max="24" step="1" value="16" title="數值越高，剔除越嚴格（預設 16）" />
+          <button id="btn-extract-slides" class="btn btn-secondary" type="button">載入／重新拆頁縮圖</button>
+          <button id="btn-save-slides" class="btn btn-secondary" type="button">儲存排序與補丁</button>
+          <button id="btn-export-final" class="btn btn-primary" type="button">合成最終 PDF ＆ PPTX 備份</button>
+        </div>
+      </div>
+
+      <div id="cp1-loading" class="loading-bar" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="cp1-loading-text">處理中，請稍候…</span>
+      </div>
+      <div id="cp1-export-bar" class="status-bar" hidden>
+        <span id="cp1-export-msg" class="status-pill status-ok">匯出完成</span>
+        <button id="link-download-pdf" class="btn btn-sm btn-primary" type="button">下載最終 PDF</button>
+        <button id="link-download-pptx" class="btn btn-sm btn-secondary" type="button">下載 PPTX 備份（可編輯補丁）</button>
+      </div>
+      <div id="cp1-error" class="alert-error" hidden></div>
+
+      <p class="helper-text">拖曳卡片可調整頁次；跨不同 PDF 的重複頁已預設灰階剔除，可按「救回」復原；有錯字請按「補錯字」。</p>
+      <div id="slide-grid" class="slide-grid"></div>
+    </section>
+
+    <!-- 檢查點 2：單一來源生口白與逐頁審稿 -->
+    <section class="card" id="checkpoint2-section" hidden>
+      <div class="card-header">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          檢查點 2：自動生口白與逐頁對齊審稿
+        </h2>
+        <div class="inline-controls">
+          <span id="cp2-align-badge" class="status-pill status-checking">待檢查對齊</span>
+          <button id="btn-gen-narration" class="btn btn-primary" type="button">上傳最終 PDF 至 NBLM 生口白</button>
+          <button id="btn-save-narration" class="btn btn-secondary" type="button">儲存口白</button>
+          <button id="link-download-narration" class="btn btn-secondary" type="button">下載口白.txt</button>
+        </div>
+      </div>
+
+      <div id="cp2-loading" class="loading-bar" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="cp2-loading-text">處理中，請稍候…</span>
+      </div>
+      <div id="cp2-status-bar" class="status-bar">
+        <label class="helper-text"><input id="cp2-ignore-mismatch" type="checkbox" /> 忽略頁數差異仍強制送出</label>
+        <button id="btn-push-workshop" class="btn btn-primary" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          一鍵送入影片製作工坊
+        </button>
+        <a id="link-open-workshop" class="btn btn-sm btn-secondary" href="http://127.0.0.1:8000" target="_blank" rel="noopener" hidden>前往影片製作工坊 (8000)</a>
+        <span id="cp2-push-msg" class="helper-text"></span>
+      </div>
+      <div id="cp2-error" class="alert-error" hidden></div>
+
+      <div class="cp2-grid">
+        <div class="form-group">
+          <label for="narration-editor">完整口白文字（格式：【第 1 頁：標題】…，可直接微調或手動貼上）</label>
+          <textarea id="narration-editor" class="code-box" rows="18" placeholder="點上方「上傳最終 PDF 至 NBLM 生口白」，或直接貼上【第 1 頁：標題】格式的口白…"></textarea>
+        </div>
+        <div>
+          <label>逐頁縮圖與口白對照</label>
+          <div id="cp2-preview-list" class="cp2-preview-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 進階／手動降級工具箱（預設收折） -->
+    <details class="collapsible-card">
+      <summary>
+        <span class="summary-title">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          進階／手動降級工具箱（即時提示詞預覽與 YAML 手動分段）
+        </span>
+        <span class="tag-muted">全自動流程免操作，點擊展開</span>
+      </summary>
+      <div class="collapsible-body">
+        <article class="card">
+          <div class="card-header">
+            <h2>即時提示詞預覽</h2>
+            <div class="tab-group" role="tablist">
+              <button class="tab active" data-prompt-tab="ppt" type="button">簡報 YAML 規劃</button>
+              <button class="tab" data-prompt-tab="mascot" type="button">角色定裝生圖</button>
+              <button class="tab" data-prompt-tab="narration" type="button">逐頁口白</button>
+            </div>
+          </div>
+          <textarea id="prompt-preview" class="code-box" readonly rows="14"></textarea>
+          <div class="card-actions">
+            <button id="btn-copy-prompt" class="btn btn-primary" type="button">複製目前提示詞</button>
+            <span id="copy-feedback" class="helper-text"></span>
+          </div>
+        </article>
+
+        <article class="card splitter-section">
+          <div class="card-header">
+            <h2>YAML 手動分段工作台（僅限流降級使用）</h2>
+            <div class="inline-controls">
+              <label for="split-limit">每組上限頁數</label>
+              <select id="split-limit">
+                <option value="10">10 頁</option>
+                <option value="12">12 頁</option>
+                <option value="8">8 頁</option>
+              </select>
+              <button id="btn-split-yaml" class="btn btn-primary" type="button">執行分段</button>
+            </div>
+          </div>
+
+          <textarea id="yaml-input" class="code-box" rows="6" placeholder="貼上 NotebookLM 產出的 slide_planning YAML 測試手動分段…"></textarea>
+          <div id="split-error" class="alert-error" hidden></div>
+          <div id="split-results" class="split-grid"></div>
+        </article>
+      </div>
+    </details>
+  </main>
+
+  <!-- Canvas 錯字補丁編輯器 Modal -->
+  <div id="patch-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog">
+      <div class="card-header">
+        <h2 id="patch-modal-title">錯字遮罩與疊字補丁</h2>
+        <div class="inline-controls">
+          <button id="tool-draw-box" class="btn btn-sm btn-primary" type="button">選取／移動／拉框</button>
+          <button id="tool-eyedropper" class="btn btn-sm btn-secondary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>
+            吸色滴管
+          </button>
+          <span id="picked-color-preview" class="color-chip" title="目前吸取的遮罩底色"></span>
+          <label class="helper-text"><input id="toggle-hide-guides" type="checkbox" /> 隱藏輔助框（預覽成品）</label>
+          <button id="btn-patch-save" class="btn btn-sm btn-primary" type="button">套用並儲存</button>
+          <button id="btn-patch-close" class="btn btn-sm btn-secondary" type="button">關閉</button>
+        </div>
+      </div>
+
+      <div class="patch-workspace">
+        <div class="canvas-stage">
+          <p class="helper-text" style="margin:0 0 8px;">拖曳方塊可移動、拖拉右下角方點可縮放、點空白處可取消選取；輔助虛線僅供編輯定位，匯出 PDF／PPTX 不含外框線。</p>
+          <canvas id="patch-canvas"></canvas>
+        </div>
+        <aside class="patch-sidebar">
+          <h3>本頁補丁清單</h3>
+          <div id="patch-items" class="patch-items"></div>
+          <hr class="divider" />
+          <div id="patch-editor-form" hidden>
+            <div class="form-group">
+              <label for="patch-text">覆蓋文字</label>
+              <textarea id="patch-text" rows="2" placeholder="輸入正確文字…"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patch-bg-color">遮罩底色</label>
+                <input id="patch-bg-color" type="color" value="#FAF7F2" />
+              </div>
+              <div class="form-group">
+                <label for="patch-text-color">文字顏色</label>
+                <input id="patch-text-color" type="color" value="#1E2022" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="patch-font-family">字體</label>
+              <select id="patch-font-family">
+                <option value="Microsoft JhengHei">微軟正黑體</option>
+                <option value="Noto Sans TC">思源黑體（Noto Sans TC）</option>
+                <option value="Noto Serif TC">思源宋體（Noto Serif TC）</option>
+                <option value="DFKai-SB">標楷體</option>
+                <option value="MingLiU">細明體</option>
+                <option value="Microsoft YaHei">微軟雅黑</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patch-font-size">字級比例</label>
+                <input id="patch-font-size" type="range" min="0.015" max="0.09" step="0.002" value="0.032" />
+              </div>
+              <div class="form-group">
+                <label for="patch-align">對齊</label>
+                <select id="patch-align">
+                  <option value="left">靠左</option>
+                  <option value="center">置中</option>
+                  <option value="right">靠右</option>
+                </select>
+              </div>
+            </div>
+            <div class="inline-controls">
+              <label><input id="patch-bold" type="checkbox" /> 粗體</label>
+              <button id="btn-patch-delete" class="btn btn-sm btn-secondary" type="button">刪除此補丁</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

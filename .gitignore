@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs & runtime project data
+logs/
+data/projects/
+data/characters/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+master_token.json
+storage_state.json
+*.pfx
+*.key
+
+# OS / Editor
+.DS_Store
+Thumbs.db
