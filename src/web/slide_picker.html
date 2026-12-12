@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大視窗挑頁與補錯字 — 簡報轉有聲影片工作台</title>
+  <link rel="icon" type="image/x-icon" href="/static/assets/app_icon.ico" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>:focus-visible { outline: 2px solid #5FA081; outline-offset: 2px; }</style>
+</head>
+<body>
+  <header class="picker-topbar">
+    <div class="picker-topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">挑頁模式</span>
+        <div>
+          <h1 id="picker-project-title">載入專案中…</h1>
+          <p class="subtitle">高解析大圖檢視：點擊圖片可快速剔除／救回、拖曳卡片可調頁次，儲存後自動同步回主頁</p>
+        </div>
+      </div>
+      <div class="inline-controls">
+        <span id="picker-summary" class="tag-moss num">載入中…</span>
+        <button id="btn-toggle-theme" class="btn btn-secondary btn-sm" type="button">
+          <span id="theme-toggle-label">切換暖米白</span>
+        </button>
+        <button id="btn-picker-save" class="btn btn-primary" type="button">儲存並同步回主頁</button>
+        <button id="btn-picker-close" class="btn btn-secondary" type="button">關閉視窗</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="picker-container">
+    <div class="picker-toolbar">
+      <div class="inline-controls">
+        <span class="helper-text">顯示欄數：</span>
+        <div class="tab-group" role="tablist" aria-label="每排顯示張數">
+          <button class="tab active" data-cols="2" type="button">每排 2 張（推薦）</button>
+          <button class="tab" data-cols="3" type="button">每排 3 張</button>
+          <button class="tab" data-cols="1" type="button">單頁大圖</button>
+        </div>
+      </div>
+      <div class="inline-controls">
+        <label class="helper-text" for="picker-dedup-threshold">去重門檻：<strong id="picker-dedup-val" class="num">16</strong></label>
+        <input id="picker-dedup-threshold" type="range" min="6" max="24" step="1" value="16" title="數值越高，剔除越嚴格（預設 16）" />
+        <span id="picker-sync-msg" class="helper-text"></span>
+      </div>
+    </div>
+
+    <div id="picker-error" class="alert-error" hidden></div>
+    <div id="picker-grid" class="picker-grid cols-2"></div>
+  </main>
+
+  <!-- Canvas 錯字補丁編輯器 Modal -->
+  <div id="patch-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog">
+      <div class="card-header">
+        <h2 id="patch-modal-title">錯字遮罩與疊字補丁</h2>
+        <div class="inline-controls">
+          <button id="tool-draw-box" class="btn btn-sm btn-primary" type="button">選取／移動／拉框</button>
+          <button id="tool-eyedropper" class="btn btn-sm btn-secondary" type="button">吸色滴管</button>
+          <span id="picked-color-preview" class="color-chip" title="目前吸取的遮罩底色"></span>
+          <label class="helper-text"><input id="toggle-hide-guides" type="checkbox" /> 隱藏輔助框（預覽成品）</label>
+          <button id="btn-patch-save" class="btn btn-sm btn-primary" type="button">套用並儲存</button>
+          <button id="btn-patch-close" class="btn btn-sm btn-secondary" type="button">關閉</button>
+        </div>
+      </div>
+
+      <div class="patch-workspace">
+        <div class="canvas-stage">
+          <p class="helper-text" style="margin:0 0 8px;">拖曳方塊可移動、拖拉右下角方點可縮放、點空白處可取消選取；輔助虛線僅供編輯定位，匯出不含外框線。</p>
+          <canvas id="patch-canvas"></canvas>
+        </div>
+        <aside class="patch-sidebar">
+          <h3>本頁補丁清單</h3>
+          <div id="patch-items" class="patch-items"></div>
+          <hr class="divider" />
+          <div id="patch-editor-form" hidden>
+            <div class="form-group">
+              <label for="patch-text">覆蓋文字</label>
+              <textarea id="patch-text" rows="2" placeholder="輸入正確文字…"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patch-bg-color">遮罩底色</label>
+                <input id="patch-bg-color" type="color" value="#FAF7F2" />
+              </div>
+              <div class="form-group">
+                <label for="patch-text-color">文字顏色</label>
+                <input id="patch-text-color" type="color" value="#1E2022" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="patch-font-family">字體</label>
+              <select id="patch-font-family">
+                <option value="Microsoft JhengHei">微軟正黑體</option>
+                <option value="Noto Sans TC">思源黑體（Noto Sans TC）</option>
+                <option value="Noto Serif TC">思源宋體（Noto Serif TC）</option>
+                <option value="DFKai-SB">標楷體</option>
+                <option value="MingLiU">細明體</option>
+                <option value="Microsoft YaHei">微軟雅黑</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patch-font-size">字級比例</label>
+                <input id="patch-font-size" type="range" min="0.015" max="0.09" step="0.002" value="0.032" />
+              </div>
+              <div class="form-group">
+                <label for="patch-align">對齊</label>
+                <select id="patch-align">
+                  <option value="left">靠左</option>
+                  <option value="center">置中</option>
+                  <option value="right">靠右</option>
+                </select>
+              </div>
+            </div>
+            <div class="inline-controls">
+              <label><input id="patch-bold" type="checkbox" /> 粗體</label>
+              <button id="btn-patch-delete" class="btn btn-sm btn-secondary" type="button">刪除此補丁</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/slide_picker.js"></script>
+</body>
+</html>

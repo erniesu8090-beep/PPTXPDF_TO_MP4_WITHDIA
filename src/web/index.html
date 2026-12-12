@@ -189,11 +189,41 @@
           <button id="btn-create-draft" class="btn btn-secondary" type="button">僅建立草稿（走手動匯入 PDF）</button>
         </div>
         <div id="project-create-error" class="alert-error" hidden></div>
+        <div id="project-create-success" class="alert-ok" hidden role="status" aria-live="polite"></div>
+
+        <hr class="divider" />
+        <div class="workshop-settings-box" aria-label="連結影片製作工坊設定">
+          <div class="workshop-settings-head">
+            <h3>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              連結影片製作工坊路徑設定
+            </h3>
+            <span id="workshop-status-pill" class="status-pill status-checking">檢查中…</span>
+          </div>
+          <div class="form-group">
+            <label for="setting-workshop-dir">影片製作工坊本機資料夾（供一鍵背景啟動）</label>
+            <div class="path-input-row">
+              <input id="setting-workshop-dir" type="text" placeholder="例如：C:\...\影片製作工坊_精簡版" />
+              <button id="btn-browse-workshop" class="btn btn-secondary btn-sm" type="button">瀏覽…</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="setting-workshop-url">影片製作工坊服務網址</label>
+              <input id="setting-workshop-url" type="text" placeholder="http://127.0.0.1:8000" />
+            </div>
+            <div class="form-group workshop-save-col">
+              <label>&nbsp;</label>
+              <button id="btn-save-workshop-settings" class="btn btn-secondary" type="button">儲存並測試連線</button>
+            </div>
+          </div>
+          <p id="workshop-setting-msg" class="helper-text" style="margin:0;"></p>
+        </div>
       </article>
     </section>
 
     <!-- 階段 2：任務進度與降級備案 -->
-    <section class="card">
+    <section class="card" id="step2-section">
       <div class="card-header">
         <h2>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -202,6 +232,7 @@
         <div class="inline-controls">
           <select id="project-switcher" aria-label="切換歷史專案"></select>
           <button id="btn-refresh-project" class="btn btn-secondary" type="button">重新整理</button>
+          <button id="btn-clear-projects" class="btn btn-secondary" type="button" title="僅將本機歷史紀錄移入回收筒，不影響 NotebookLM 雲端資料">清除歷史專案</button>
         </div>
       </div>
 
@@ -218,7 +249,7 @@
         <div id="batch-list" class="batch-list"></div>
 
         <hr class="divider" />
-        <div class="form-group">
+        <div id="manual-import-box" class="form-group manual-import-box">
           <label for="manual-pdf-files">降級備案：手動匯入多份 PDF（跳過 NBLM 限流直接進檢查點 1）</label>
           <div class="inline-controls">
             <input id="manual-pdf-files" type="file" multiple accept=".pdf" />
@@ -240,6 +271,7 @@
           <label class="helper-text" for="cp1-dedup-threshold">去重門檻：<strong id="cp1-dedup-val" class="num">16</strong></label>
           <input id="cp1-dedup-threshold" type="range" min="6" max="24" step="1" value="16" title="數值越高，剔除越嚴格（預設 16）" />
           <button id="btn-extract-slides" class="btn btn-secondary" type="button">載入／重新拆頁縮圖</button>
+          <button id="btn-open-slide-picker" class="btn btn-secondary" type="button" title="另開獨立大視窗檢視高解析投影片並快速篩選">另開大視窗挑頁</button>
           <button id="btn-save-slides" class="btn btn-secondary" type="button">儲存排序與補丁</button>
           <button id="btn-export-final" class="btn btn-primary" type="button">合成最終 PDF ＆ PPTX 備份</button>
         </div>
@@ -349,6 +381,26 @@
       </div>
     </details>
   </main>
+
+  <!-- 清除歷史專案確認 Modal -->
+  <div id="clear-projects-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+      <div class="card-header">
+        <h2 id="clear-modal-title">清除本機歷史專案</h2>
+        <button id="btn-clear-modal-close" class="btn btn-sm btn-secondary" type="button">關閉</button>
+      </div>
+      <p class="helper-text" style="margin:0 0 12px;">
+        此操作僅將本機工作台 <code>data/projects/</code> 內的專案資料夾移入 Windows 回收筒，<strong>不會刪除 NotebookLM 雲端筆記本與簡報</strong>。正在執行背景任務的專案會自動略過。
+      </p>
+      <p id="clear-modal-status" class="helper-text" style="margin:0 0 14px;"></p>
+      <div id="clear-modal-error" class="alert-error" hidden></div>
+      <div class="card-actions">
+        <button id="btn-delete-current-project" class="btn btn-secondary" type="button">刪除目前選中專案</button>
+        <button id="btn-delete-all-projects" class="btn btn-danger" type="button">清除全部歷史專案</button>
+        <button id="btn-clear-modal-cancel" class="btn btn-secondary" type="button">取消</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Canvas 錯字補丁編輯器 Modal -->
   <div id="patch-modal" class="modal-backdrop" hidden>

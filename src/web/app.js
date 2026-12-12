@@ -4,6 +4,8 @@ const state = {
   prompts: { ppt: "", mascot: "", narration: "" },
   selectedMascotKeys: [],
   activeProjectId: null,
+  projectsList: [],
+  workshopSettings: { workshop_dir: "", workshop_url: "http://127.0.0.1:8000" },
   pollTimer: null,
 };
 
@@ -211,6 +213,7 @@ async function loadProjectsList(selectId = null) {
   const res = await fetch("/api/projects");
   const data = await res.json();
   const list = data.projects || [];
+  state.projectsList = list;
   const switcher = el("project-switcher");
   switcher.innerHTML = "";
   const placeholder = document.createElement("option");
@@ -308,41 +311,91 @@ async function loadProjectDetail(projectId) {
   renderProjectDetail(data.project, Boolean(data.running));
 }
 
+let manualImportHighlightTimer = null;
+
 async function createProject(autoStart) {
   const errBox = el("project-create-error");
+  const okBox = el("project-create-success");
+  const btnAuto = el("btn-create-auto");
+  const btnDraft = el("btn-create-draft");
   errBox.hidden = true;
-  const title = el("project-title").value.trim() || "未命名簡報專案";
-  const urls = el("source-urls").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-  const config = {
-    style_key: el("style-select").value,
-    mascot_mode: el("mascot-mode").value,
-    mascot_a: el("mascot-a").value || null,
-    mascot_b: el("mascot-b").value || null,
-    mascot_style: el("mascot-style").value,
-    split_limit: Number(el("project-split-limit").value),
-    max_concurrency: Number(el("project-max-concurrency").value),
-  };
+  if (okBox) okBox.hidden = true;
 
-  const fd = new FormData();
-  fd.append("title", title);
-  fd.append("config_json", JSON.stringify(config));
-  fd.append("urls_json", JSON.stringify(urls));
-  fd.append("auto_start", String(autoStart));
-  for (const f of el("source-files").files) {
-    fd.append("files", f);
-  }
+  if (btnAuto) btnAuto.disabled = true;
+  if (btnDraft) btnDraft.disabled = true;
 
-  const res = await fetch("/api/projects", { method: "POST", body: fd });
-  const data = await res.json();
-  if (!res.ok) {
-    errBox.textContent = data.detail || "建立專案失敗";
+  try {
+    const title = el("project-title").value.trim() || "未命名簡報專案";
+    const urls = el("source-urls").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const config = {
+      style_key: el("style-select").value,
+      mascot_mode: el("mascot-mode").value,
+      mascot_a: el("mascot-a").value || null,
+      mascot_b: el("mascot-b").value || null,
+      mascot_style: el("mascot-style").value,
+      split_limit: Number(el("project-split-limit").value),
+      max_concurrency: Number(el("project-max-concurrency").value),
+    };
+
+    const fd = new FormData();
+    fd.append("title", title);
+    fd.append("config_json", JSON.stringify(config));
+    fd.append("urls_json", JSON.stringify(urls));
+    fd.append("auto_start", String(autoStart));
+    for (const f of el("source-files").files) {
+      fd.append("files", f);
+    }
+
+    const res = await fetch("/api/projects", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      errBox.textContent = data.detail || "建立專案失敗";
+      errBox.hidden = false;
+      return;
+    }
+
+    const pid = data.project.project_id;
+    await loadProjectsList(pid);
+    renderProjectDetail(data.project, Boolean(data.started));
+
+    if (okBox) {
+      okBox.textContent = autoStart
+        ? `已建立專案「${data.project.title}」並啟動 NBLM 自動生成，可於下方「步驟 2」查看進度。`
+        : `已建立草稿「${data.project.title}」，請於下方「步驟 2」手動匯入 PDF。`;
+      okBox.hidden = false;
+    }
+
+    if (!autoStart) {
+      const importBox = el("manual-import-box");
+      const target = importBox || el("step2-section");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (importBox) {
+        importBox.classList.add("highlight-focus");
+        if (manualImportHighlightTimer) clearTimeout(manualImportHighlightTimer);
+        manualImportHighlightTimer = setTimeout(() => {
+          importBox.classList.remove("highlight-focus");
+          manualImportHighlightTimer = null;
+        }, 2600);
+      }
+      const fileInput = el("manual-pdf-files");
+      if (fileInput) {
+        fileInput.focus({ preventScroll: true });
+      }
+    } else {
+      const step2 = el("step2-section");
+      if (step2) {
+        step2.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  } catch (err) {
+    errBox.textContent = `建立專案發生錯誤：${err}`;
     errBox.hidden = false;
-    return;
+  } finally {
+    if (btnAuto) btnAuto.disabled = false;
+    if (btnDraft) btnDraft.disabled = false;
   }
-
-  const pid = data.project.project_id;
-  await loadProjectsList(pid);
-  renderProjectDetail(data.project, Boolean(data.started));
 }
 
 async function importManualPdfs() {
@@ -550,7 +603,11 @@ async function init() {
   el("btn-login-auth").addEventListener("click", triggerLogin);
   el("btn-split-yaml").addEventListener("click", runYamlSplit);
 
-  await Promise.all([refreshPrompts(), checkAuthStatus(), loadProjectsList()]);
+  initWorkshopSettingsUI();
+  initClearProjectsUI();
+  initCrossTabSync();
+
+  await Promise.all([refreshPrompts(), checkAuthStatus(), loadProjectsList(), loadWorkshopSettings()]);
 }
 
 init();
@@ -1096,6 +1153,14 @@ function bindPatchEditorEvents() {
     await saveSlidesAndPatches();
   });
   el("btn-extract-slides").addEventListener("click", () => extractSlides(true));
+  el("btn-open-slide-picker").addEventListener("click", async () => {
+    if (!state.activeProjectId) return;
+    if (cp1.slides.length) {
+      await saveSlidesAndPatches(false);
+    }
+    const url = `/slide-picker?project_id=${encodeURIComponent(state.activeProjectId)}`;
+    window.open(url, "_blank");
+  });
   el("cp1-dedup-threshold").addEventListener("input", () => {
     const threshold = Number(el("cp1-dedup-threshold").value || 16);
     el("cp1-dedup-val").textContent = String(threshold);
@@ -1315,3 +1380,229 @@ renderProjectDetail = function (project, running) {
   _origRenderProjectDetailM3(project, running);
   renderCheckpoint2(project);
 };
+
+// --- v1.1 強化：影片製作工坊路徑設定、清除歷史專案與跨分頁同步 ---
+
+function renderWorkshopSettingsState(data) {
+  const settings = data.settings || {};
+  const dirStatus = data.dir_status || {};
+  const alive = Boolean(data.workshop_alive);
+
+  state.workshopSettings = {
+    workshop_dir: settings.workshop_dir || "",
+    workshop_url: settings.workshop_url || "http://127.0.0.1:8000",
+  };
+
+  if (el("setting-workshop-dir")) {
+    el("setting-workshop-dir").value = state.workshopSettings.workshop_dir;
+  }
+  if (el("setting-workshop-url")) {
+    el("setting-workshop-url").value = state.workshopSettings.workshop_url;
+  }
+
+  const pill = el("workshop-status-pill");
+  const msg = el("workshop-setting-msg");
+  if (pill) {
+    if (alive) {
+      pill.className = "status-pill status-ok";
+      pill.textContent = "工坊已連線";
+    } else if (dirStatus.valid) {
+      pill.className = "status-pill status-ok";
+      pill.textContent = "路徑有效（送出時自動啟動）";
+    } else {
+      pill.className = "status-pill status-err";
+      pill.textContent = "尚未偵測到工坊";
+    }
+  }
+
+  if (msg) {
+    const parts = [];
+    if (dirStatus.valid) {
+      parts.push("本機路徑有效（含 .venv 與 core/app.py）");
+    } else if (dirStatus.exists) {
+      parts.push("資料夾存在，但缺少 .venv/Scripts/python.exe 或 core/app.py");
+    } else {
+      parts.push("找不到指定資料夾，請按「瀏覽…」重新選取");
+    }
+    parts.push(alive ? "服務運行中" : "服務目前未啟動");
+    msg.textContent = parts.join("；");
+  }
+
+  const openLink = el("link-open-workshop");
+  if (openLink) {
+    openLink.href = state.workshopSettings.workshop_url;
+  }
+}
+
+async function loadWorkshopSettings() {
+  try {
+    const res = await fetch("/api/settings");
+    if (!res.ok) return;
+    const data = await res.json();
+    renderWorkshopSettingsState(data);
+  } catch (err) {
+    console.error("loadWorkshopSettings failed:", err);
+  }
+}
+
+function initWorkshopSettingsUI() {
+  const btnBrowse = el("btn-browse-workshop");
+  const btnSave = el("btn-save-workshop-settings");
+  if (btnBrowse) {
+    btnBrowse.addEventListener("click", async () => {
+      btnBrowse.disabled = true;
+      const msg = el("workshop-setting-msg");
+      if (msg) msg.textContent = "正在開啟本機資料夾選擇視窗…";
+      try {
+        const res = await fetch("/api/settings/browse_workshop", { method: "POST" });
+        const data = await res.json();
+        if (res.ok && data.selected) {
+          el("setting-workshop-dir").value = data.selected;
+          await saveWorkshopSettings();
+        } else if (msg) {
+          msg.textContent = data.detail || "已取消選取資料夾。";
+        }
+      } catch (err) {
+        if (msg) msg.textContent = `開啟資料夾選擇視窗失敗：${err}`;
+      } finally {
+        btnBrowse.disabled = false;
+      }
+    });
+  }
+  if (btnSave) {
+    btnSave.addEventListener("click", saveWorkshopSettings);
+  }
+}
+
+async function saveWorkshopSettings() {
+  const btnSave = el("btn-save-workshop-settings");
+  if (btnSave) btnSave.disabled = true;
+  try {
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        workshop_dir: el("setting-workshop-dir").value.trim(),
+        workshop_url: el("setting-workshop-url").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      renderWorkshopSettingsState(data);
+    } else if (el("workshop-setting-msg")) {
+      el("workshop-setting-msg").textContent = data.detail || "儲存設定失敗";
+    }
+  } catch (err) {
+    if (el("workshop-setting-msg")) {
+      el("workshop-setting-msg").textContent = `儲存設定失敗：${err}`;
+    }
+  } finally {
+    if (btnSave) btnSave.disabled = false;
+  }
+}
+
+function resetActiveProjectView() {
+  stopPolling();
+  state.activeProjectId = null;
+  cp1.slides = [];
+  cp1.patches = {};
+  el("project-switcher").value = "";
+  el("active-project-panel").hidden = true;
+  el("active-project-empty").hidden = false;
+  el("checkpoint1-section").hidden = true;
+  el("checkpoint2-section").hidden = true;
+}
+
+function openClearProjectsModal() {
+  const modal = el("clear-projects-modal");
+  const errBox = el("clear-modal-error");
+  errBox.hidden = true;
+
+  const total = state.projectsList.length;
+  const active = state.projectsList.find((p) => p.project_id === state.activeProjectId);
+  el("clear-modal-status").textContent = total
+    ? `目前本機共有 ${total} 筆歷史專案${active ? `；已選中「${active.title}」` : "；尚未選中特定專案"}。`
+    : "目前本機尚無任何歷史專案可清除。";
+
+  el("btn-delete-current-project").disabled = !active;
+  el("btn-delete-all-projects").disabled = total === 0;
+  el("btn-delete-all-projects").textContent = total ? `清除全部歷史專案（共 ${total} 筆）` : "清除全部歷史專案";
+  modal.hidden = false;
+}
+
+function initClearProjectsUI() {
+  const closeModal = () => { el("clear-projects-modal").hidden = true; };
+  el("btn-clear-projects").addEventListener("click", openClearProjectsModal);
+  el("btn-clear-modal-close").addEventListener("click", closeModal);
+  el("btn-clear-modal-cancel").addEventListener("click", closeModal);
+
+  el("btn-delete-current-project").addEventListener("click", async () => {
+    if (!state.activeProjectId) return;
+    const errBox = el("clear-modal-error");
+    errBox.hidden = true;
+    const targetId = state.activeProjectId;
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(targetId)}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.detail || "刪除專案失敗";
+        errBox.hidden = false;
+        return;
+      }
+      resetActiveProjectView();
+      await loadProjectsList();
+      closeModal();
+    } catch (err) {
+      errBox.textContent = `刪除失敗：${err}`;
+      errBox.hidden = false;
+    }
+  });
+
+  el("btn-delete-all-projects").addEventListener("click", async () => {
+    const errBox = el("clear-modal-error");
+    errBox.hidden = true;
+    try {
+      const res = await fetch("/api/projects", { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.detail || "清除全部歷史專案失敗";
+        errBox.hidden = false;
+        return;
+      }
+      if (state.activeProjectId && (data.deleted || []).includes(state.activeProjectId)) {
+        resetActiveProjectView();
+      }
+      await loadProjectsList(state.activeProjectId);
+      closeModal();
+    } catch (err) {
+      errBox.textContent = `清除失敗：${err}`;
+      errBox.hidden = false;
+    }
+  });
+}
+
+function initCrossTabSync() {
+  const handleSync = (projectId) => {
+    if (projectId && projectId === state.activeProjectId) {
+      loadProjectDetail(state.activeProjectId);
+    }
+  };
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel("workbench_sync");
+    ch.onmessage = (event) => {
+      if (event.data && event.data.type === "slides_updated") {
+        handleSync(event.data.projectId);
+      }
+    };
+  }
+  window.addEventListener("storage", (e) => {
+    if (e.key === "workbench_slides_sync" && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        handleSync(parsed.projectId);
+      } catch (_) {
+        // 忽略無效 JSON
+      }
+    }
+  });
+}

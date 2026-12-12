@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>簡報轉有聲影片工作台 v1.0 操作手冊</title>
+  <title>簡報轉有聲影片工作台 v1.1 操作手冊</title>
   <style>
     :root {
       --bg-paper: #FAF7F2;
@@ -461,7 +461,7 @@
     <!-- ==================== 封面與總覽 ==================== -->
     <section class="cover-banner">
       <span class="cover-kicker">PPTXPDF_TO_MP4_WITHDIA 操作手冊</span>
-      <h1 class="cover-title">簡報轉有聲影片工作台 v1.0 使用指南</h1>
+      <h1 class="cover-title">簡報轉有聲影片工作台 v1.1 使用指南</h1>
       <p class="cover-subtitle">
         將「準備素材 → NotebookLM 平行生簡報 → 人工挑頁與錯字修補 → 回傳最終 PDF 生口白 → 送入影片製作工坊」濃縮為單一本地網頁工作台與 2 個核心檢查點。
       </p>
@@ -516,7 +516,7 @@
           <li>確認本機已安裝 <strong>Python 3.12</strong>、<strong>ffmpeg</strong> 與 <code>notebooklm</code> CLI 登入憑證。</li>
           <li>雙擊專案根目錄的 <code>啟動工作台.bat</code>，腳本會自動檢查 <code>.venv</code> 並開啟瀏覽器前往 <code>http://127.0.0.1:8080</code>。</li>
           <li>畫面預設為護眼的「深森林松綠」暗色主題；點擊右上角<strong>「切換暖米白」</strong>即可切至本手冊採用的暖米白紙感介面。</li>
-          <li>若需將最終成品直接送出做影片，請確認並排目錄 <code>../影片製作工坊_精簡版</code> 完整存在（工作台會自動於 Port <code>8000</code> 靜默喚起，無須手動開黑窗）。</li>
+          <li>若需將最終成品直接送出做影片，請確認並排目錄 <code>../影片製作工坊_精簡版</code> 完整存在，或於步驟 1C 下方<strong>「連結影片製作工坊路徑設定」</strong>自訂本機資料夾（支援「瀏覽…」視窗）與服務網址（預設 <code>http://127.0.0.1:8000</code>）；工作台會自動靜默喚起，無須手動開黑窗。</li>
         </ol>
       </div>
       <div class="card-box">
@@ -591,8 +591,12 @@
         <div class="legend-item"><span class="pin">3</span><span><strong>口白參數設定：</strong>可設定口白主題（留空沿用專案名）、講者身份、口語調性與單頁字數（預設 <code>50-300字</code>）。</span></div>
         <div class="legend-item"><span class="pin">4</span><span><strong>上傳素材與網址：</strong>支援多選上傳 <code>PDF / TXT / MD / DOCX</code>，也可一行一個貼入參考網頁 URL。</span></div>
         <div class="legend-item"><span class="pin">5</span><span><strong>分段與平行批次：</strong>預設每組 <code>10 頁</code>、同時平行 <code>3 批</code>（可調 1～5 批）；若遇 NBLM 易限流可降為 1～2 批。</span></div>
-        <div class="legend-item"><span class="pin">6</span><span><strong>雙軌啟動按鈕：</strong>一般點擊綠色<strong>「建立並自動生成簡報（NBLM）」</strong>；若已有現成 PDF，可按「僅建立草稿」走手動匯入。</span></div>
+        <div class="legend-item"><span class="pin">6</span><span><strong>雙軌啟動按鈕：</strong>一般點擊綠色<strong>「建立並自動生成簡報（NBLM）」</strong>；若已有現成 PDF，可按<strong>「僅建立草稿（走手動匯入 PDF）」</strong>，按鈕會防連點並顯示成功提示，畫面自動平滑捲動至步驟 2 並短暫高亮「手動匯入多份 PDF」區塊（自動生成亦會捲動至步驟 2 查看進度）。</span></div>
       </div>
+    </div>
+
+    <div class="callout">
+      <strong>連結影片製作工坊路徑設定（v1.1 新增）：</strong>步驟 1C 按鈕下方提供「影片製作工坊本機資料夾」與「服務網址」設定，預設自動帶入並排目錄 <code>../影片製作工坊_精簡版</code> 與 <code>http://127.0.0.1:8000</code>。可按<strong>「瀏覽…」</strong>開啟系統資料夾視窗自訂路徑並按<strong>「儲存並測試連線」</strong>（持久化存入 <code>data/settings.json</code>），右上角狀態燈號會即時檢查資料夾是否含 <code>.venv</code> 與 <code>core/app.py</code> 及服務連線狀態。
     </div>
 
     <div class="callout warn">
@@ -621,6 +625,7 @@
         <div class="legend-item"><span class="pin">2</span><span><strong>專案階段燈號與續跑：</strong>顯示目前所在階段與 <code>Notebook ID</code>；若中途關閉或中斷，按「續跑自動化」即可從斷點繼續。</span></div>
         <div class="legend-item"><span class="pin">3</span><span><strong>批次進度列與雲端任務 ID：</strong>每批單獨顯示頁碼範圍、持久化雲端任務 <code>artifact_id</code>（如 <code>cb486b2a</code>）與下載結果 <code>batches/part_01.pdf</code>。</span></div>
         <div class="legend-item"><span class="pin">4</span><span><strong>手動匯入多份 PDF 備案：</strong>若遇到 NotebookLM 配額限流，可在網頁版生成後下載多份 PDF，直接於此匯入並跳進檢查點 1。</span></div>
+        <div class="legend-item"><span class="pin">5</span><span><strong>清除歷史專案（v1.1 新增）：</strong>點步驟 2 右上角「清除歷史專案」開啟確認彈窗，可選擇「刪除目前選中專案」或「清除全部歷史專案」，僅將本機 <code>data/projects/&lt;id&gt;</code> 移入 Windows 回收筒、不動 NotebookLM 雲端資料，並自動略過執行中任務。</span></div>
       </div>
     </div>
 
@@ -674,6 +679,10 @@
         <div class="legend-item"><span class="pin">3</span><span><strong>補錯字入口：</strong>每張卡片右下角皆有「補錯字」按鈕，若有套用過補丁會顯示數量標記（例如 <code>補錯字(1)</code>）。</span></div>
         <div class="legend-item"><span class="pin">4</span><span><strong>儲存與合成成品：</strong>調整完畢後可按「儲存排序與補丁」，接著點擊綠色<strong>「合成最終 PDF ＆ PPTX 備份」</strong>產生檔案與下載連結。</span></div>
       </div>
+    </div>
+
+    <div class="callout">
+      <strong>另開大視窗挑頁（v1.1 新增）：</strong>點擊檢查點 1 頂部的<strong>「另開大視窗挑頁」</strong>（獨立頁面 <code>/slide-picker</code>），可切換每排 2 張／3 張／單頁高解析大圖、點擊圖片快速剔除／救回、拖曳調頁次並內建錯字補丁編輯器，儲存後會透過跨分頁同步自動更新回主頁。
     </div>
 
     <div class="page-break"></div>
@@ -775,7 +784,11 @@
         </tr>
         <tr>
           <td>點「一鍵送入影片製作工坊」無反應</td>
-          <td>請確認本工作台的上一層目錄存在 <code>影片製作工坊_精簡版</code> 資料夾，且 Port <code>8000</code> 未被其他不明程式佔用；送入成功後可點按鈕旁的「前往影片製作工坊 (8000)」開啟分頁。</td>
+          <td>請先到步驟 1C 下方<strong>「連結影片製作工坊路徑設定」</strong>，點「瀏覽…」確認指向正確的 <code>影片製作工坊_精簡版</code> 資料夾並按「儲存並測試連線」，同時確認 Port <code>8000</code> 未被其他程式佔用；送入成功後可點按鈕旁的「前往影片製作工坊 (8000)」開啟分頁。</td>
+        </tr>
+        <tr>
+          <td>本機歷史專案累積太多想清理，會刪掉 NotebookLM 雲端資料嗎？</td>
+          <td>不會。點步驟 2 右上角<strong>「清除歷史專案」</strong>僅會將本機 <code>data/projects/</code> 內的專案資料夾移入 Windows 回收筒（且自動保護執行中任務），NotebookLM 雲端筆記本與簡報完全不受影響。</td>
         </tr>
         <tr>
           <td>想備份或手動取用產出檔案</td>

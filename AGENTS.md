@@ -22,15 +22,15 @@
 - **後端**：FastAPI + Uvicorn + `pymupdf`（拆頁與最終 PDF 合成）+ `Pillow`（`dHash` 跨 PDF 去重與壓圖補丁）+ `python-pptx`（含原生可編輯文字方塊的 PPTX 備份）+ `httpx`。
 - **目錄結構**：
   - `src/main.py`：FastAPI 路由與靜態檔掛載。
-  - `src/core/`：`catalog_data.json`（17 風格＋14 角色含中油歐力）、`prompts.py`、`yaml_splitter.py`、`nblm_client.py`、`pipeline.py`、`slide_processor.py`、`state_store.py`、`workshop_bridge.py`。
-  - `src/web/`：`index.html`、`styles.css`、`app.js`、`assets/mascots/`（14 張角色定裝圖）。
+  - `src/core/`：`catalog_data.json`（17 風格＋14 角色含中油歐力）、`prompts.py`、`yaml_splitter.py`、`nblm_client.py`、`pipeline.py`、`slide_processor.py`、`state_store.py`、`settings_store.py`、`workshop_bridge.py`。
+  - `src/web/`：`index.html`、`slide_picker.html`、`styles.css`、`app.js`、`slide_picker.js`、`assets/mascots/`（14 張角色定裝圖）。
   - `data/projects/`：各專案 `state.json`（原子寫入）與階段產出；`tests/`：`pytest` 測試套件。
 
 ## REST API 最小契約（`127.0.0.1:8080`）
-- `GET /api/health`、`GET /api/auth/status`、`POST /api/auth/login`、`GET /api/catalog`
+- `GET /api/health`、`GET /api/auth/status`、`POST /api/auth/login`、`GET /api/catalog`、`GET /api/settings`、`PUT /api/settings`、`POST /api/settings/browse_workshop`
 - `POST /api/prompts/preview`、`POST /api/yaml/split`
-- `GET /api/projects`、`POST /api/projects`、`GET /api/projects/{id}`、`POST /api/projects/{id}/run`、`POST /api/projects/{id}/retry_batch/{part_num}?force_regenerate=false`、`POST /api/projects/{id}/import_pdfs`
-- `POST /api/projects/{id}/extract_slides?force=false&threshold=16`、`GET /api/projects/{id}/slides/{slide_id}/image`、`PUT /api/projects/{id}/slides`、`POST /api/projects/{id}/export`、`GET /api/projects/{id}/download/{pdf|pptx|narration}`
+- `GET /api/projects`、`POST /api/projects`、`DELETE /api/projects`、`GET /api/projects/{id}`、`DELETE /api/projects/{id}`、`POST /api/projects/{id}/run`、`POST /api/projects/{id}/retry_batch/{part_num}?force_regenerate=false`、`POST /api/projects/{id}/import_pdfs`
+- `GET /slide-picker`、`POST /api/projects/{id}/extract_slides?force=false&threshold=16`、`GET /api/projects/{id}/slides/{slide_id}/image`、`PUT /api/projects/{id}/slides`、`POST /api/projects/{id}/export`、`GET /api/projects/{id}/download/{pdf|pptx|narration}`
 - `POST /api/projects/{id}/narration/generate`、`PUT /api/projects/{id}/narration`、`POST /api/projects/{id}/push_workshop`
 
 ## 驗證方式

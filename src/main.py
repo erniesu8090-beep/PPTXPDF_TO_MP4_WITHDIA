@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -25,19 +28,22 @@ from src.core.prompts import (
     build_narration_prompt,
     get_catalog,
 )
+from src.core.settings_store import SettingsStore
 from src.core.state_store import ProjectStateStore
-from src.core.workshop_bridge import DEFAULT_WORKSHOP_URL, push_to_workshop
+from src.core.workshop_bridge import DEFAULT_WORKSHOP_URL, check_workshop_alive, push_to_workshop
 from src.core.yaml_splitter import split_yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 WORKSHOP_DIR = ROOT_DIR.parent / "影片製作工坊_精簡版"
 WEB_DIR = Path(__file__).resolve().parent / "web"
 PROJECTS_DIR = ROOT_DIR / "data" / "projects"
+SETTINGS_PATH = ROOT_DIR / "data" / "settings.json"
 DEFAULT_PORT = int(os.environ.get("WORKBENCH_PORT", "8080"))
 
-app = FastAPI(title="PPTXPDF_TO_MP4_WITHDIA 一體化工作台", version="0.2.0")
+app = FastAPI(title="PPTXPDF_TO_MP4_WITHDIA 一體化工作台", version="0.3.0")
 nblm_client = NotebookLMClientWrapper()
 state_store = ProjectStateStore(PROJECTS_DIR)
+settings_store = SettingsStore(SETTINGS_PATH, WORKSHOP_DIR, DEFAULT_WORKSHOP_URL)
 pipeline = SlidePipelineRunner(state_store, nblm_client)
 
 
@@ -79,6 +85,80 @@ class NarrationSaveRequest(BaseModel):
 
 class PushWorkshopRequest(BaseModel):
     ignore_mismatch: bool = False
+
+
+class SettingsUpdateRequest(BaseModel):
+    workshop_dir: str = ""
+    workshop_url: str = ""
+
+
+def _browse_folder_dialog(initial_dir: str = "") -> str:
+    """透過獨立子行程呼叫 tkinter 資料夾挑選視窗，避免 FastAPI 主執行緒卡死。"""
+    script = (
+        "import ctypes, os, sys, tkinter as tk\n"
+        "from tkinter import filedialog\n"
+        "if os.name == 'nt':\n"
+        "    try:\n"
+        "        ctypes.windll.shcore.SetProcessDpiAwareness(1)\n"
+        "    except Exception:\n"
+        "        pass\n"
+        "root = tk.Tk()\n"
+        "root.withdraw()\n"
+        "root.attributes('-topmost', True)\n"
+        "init_dir = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else os.getcwd()\n"
+        "picked = filedialog.askdirectory(title='選擇「影片製作工坊_精簡版」資料夾', initialdir=init_dir)\n"
+        "root.destroy()\n"
+        "sys.stdout.write(picked or '')\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", script, initial_dir],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=180,
+    )
+    return (proc.stdout or "").strip()
+
+
+@app.get("/api/settings")
+async def api_get_settings() -> dict[str, Any]:
+    cfg = settings_store.load()
+    dir_status = settings_store.inspect_workshop_dir(cfg["workshop_dir"])
+    alive = await check_workshop_alive(cfg["workshop_url"], timeout=1.5)
+    return {
+        "settings": cfg,
+        "dir_status": dir_status,
+        "workshop_alive": alive,
+    }
+
+
+@app.put("/api/settings")
+async def api_update_settings(req: SettingsUpdateRequest) -> dict[str, Any]:
+    cfg = settings_store.save(
+        workshop_dir=req.workshop_dir,
+        workshop_url=req.workshop_url,
+    )
+    dir_status = settings_store.inspect_workshop_dir(cfg["workshop_dir"])
+    alive = await check_workshop_alive(cfg["workshop_url"], timeout=1.5)
+    return {
+        "settings": cfg,
+        "dir_status": dir_status,
+        "workshop_alive": alive,
+    }
+
+
+@app.post("/api/settings/browse_workshop")
+async def api_browse_workshop() -> dict[str, Any]:
+    cfg = settings_store.load()
+    current_dir = cfg.get("workshop_dir") or str(WORKSHOP_DIR)
+    initial_dir = current_dir if Path(current_dir).is_dir() else str(ROOT_DIR.parent)
+    try:
+        selected = await asyncio.to_thread(_browse_folder_dialog, initial_dir)
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(status_code=408, detail="資料夾選擇視窗逾時，請重試。") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"無法開啟資料夾選擇視窗：{exc}") from exc
+    return {"selected": selected, "cancelled": not bool(selected)}
 
 
 @app.get("/api/health")
@@ -150,6 +230,31 @@ async def api_yaml_split(req: YamlSplitRequest) -> dict[str, Any]:
 @app.get("/api/projects")
 async def api_projects() -> dict[str, Any]:
     return {"projects": state_store.list_projects()}
+
+
+@app.delete("/api/projects")
+async def api_clear_projects() -> dict[str, Any]:
+    projects = state_store.list_projects()
+    skip_ids = {p["project_id"] for p in projects if pipeline.is_running(p["project_id"])}
+    result = state_store.clear_all_projects(skip_ids=skip_ids)
+    return {
+        "deleted": result["deleted"],
+        "skipped": result["skipped"],
+        "deleted_count": len(result["deleted"]),
+    }
+
+
+@app.delete("/api/projects/{project_id}")
+async def api_delete_project(project_id: str) -> dict[str, Any]:
+    if pipeline.is_running(project_id):
+        raise HTTPException(
+            status_code=409,
+            detail="該專案正在執行背景任務，請等待完成後再清除。",
+        )
+    deleted = state_store.delete_project(project_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="找不到指定專案。")
+    return {"deleted": project_id}
 
 
 @app.post("/api/projects")
@@ -399,13 +504,16 @@ async def api_push_workshop(project_id: str, req: PushWorkshopRequest) -> dict[s
         )
 
     pdf_abs = state_store.base_dir / Path(project_id).name / pdf_rel
+    workshop_cfg = settings_store.load()
+    workshop_url = workshop_cfg["workshop_url"]
+    workshop_dir = Path(workshop_cfg["workshop_dir"])
     try:
         result = await push_to_workshop(
             pdf_path=pdf_abs,
             pdf_name=f"{state.get('title', '簡報')}.pdf",
             narration_text=narration_text,
-            base_url=DEFAULT_WORKSHOP_URL,
-            workshop_dir=WORKSHOP_DIR,
+            base_url=workshop_url,
+            workshop_dir=workshop_dir,
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -422,6 +530,11 @@ app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 @app.get("/favicon.ico")
 async def favicon() -> FileResponse:
     return FileResponse(WEB_DIR / "assets" / "app_icon.ico")
+
+
+@app.get("/slide-picker")
+async def slide_picker() -> FileResponse:
+    return FileResponse(WEB_DIR / "slide_picker.html")
 
 
 @app.get("/")
