@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>簡報轉有聲影片工作台 v1.0 操作手冊</title>
+  <style>
+    :root {
+      --bg-paper: #FAF7F2;
+      --bg-card: #FDFBF7;
+      --bg-tint: #F3EFE6;
+      --ink-main: #1E2022;
+      --ink-muted: #555B60;
+      --ink-soft: #73797E;
+      --accent-moss: #3A6B54;
+      --accent-moss-soft: #E9F2ED;
+      --accent-amber: #A66E1E;
+      --accent-amber-soft: #FDF4E3;
+      --accent-rust: #9E3F36;
+      --accent-rust-soft: #FCECEB;
+      --border-warm: #E5E0D5;
+      --border-strong: #CFC7B8;
+      --font-sans: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm 13mm 15mm 13mm;
+    }
+
+    @page :first {
+      margin: 12mm 13mm 14mm 13mm;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #EFECE5;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 10pt;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .manual-shell {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: var(--bg-card);
+    }
+
+    @media screen {
+      .manual-shell {
+        box-shadow: 0 8px 28px rgba(30, 32, 34, 0.12);
+        margin: 16px auto;
+        padding: 16mm 14mm;
+      }
+    }
+
+    @media print {
+      html, body {
+        background: var(--bg-card);
+      }
+      .manual-shell {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* 封面區塊 */
+    .cover-banner {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-strong);
+      border-top: 6px solid var(--accent-moss);
+      border-radius: 8px;
+      padding: 20px 22px 18px;
+      margin-bottom: 14px;
+    }
+
+    .cover-kicker {
+      display: inline-block;
+      background: var(--accent-moss);
+      color: #FFFFFF;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .cover-title {
+      margin: 0 0 6px;
+      font-size: 21pt;
+      line-height: 1.25;
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 12px;
+      font-size: 10.5pt;
+      color: var(--ink-muted);
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border-warm);
+      padding-top: 10px;
+    }
+
+    .meta-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 7.8pt;
+      color: var(--ink-soft);
+    }
+
+    .meta-value {
+      display: block;
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    /* 章節標題 */
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid var(--accent-moss);
+      padding-bottom: 6px;
+      margin: 16px 0 10px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .chapter-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-moss);
+      color: #FFFFFF;
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .chapter-head h2 {
+      margin: 0;
+      font-size: 13.5pt;
+      color: var(--ink-main);
+    }
+
+    h3 {
+      margin: 11px 0 5px;
+      font-size: 11pt;
+      color: var(--accent-moss);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 7px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 8.8pt;
+      background: var(--bg-tint);
+      border: 1px solid var(--border-warm);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--ink-main);
+    }
+
+    /* 流程總覽圖 */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .flow-node {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--accent-moss);
+      border-radius: 6px;
+      padding: 9px 10px;
+      position: relative;
+    }
+
+    .flow-node.cp {
+      border-top-color: var(--accent-amber);
+      background: #FCF9F2;
+    }
+
+    .flow-step-tag {
+      display: inline-block;
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .flow-node.cp .flow-step-tag {
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .flow-node h4 {
+      margin: 0 0 4px;
+      font-size: 9.8pt;
+      color: var(--ink-main);
+    }
+
+    .flow-node p {
+      margin: 0;
+      font-size: 8.4pt;
+      color: var(--ink-muted);
+      line-height: 1.42;
+    }
+
+    /* 卡片與提示框 */
+    .card-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout {
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0 10px;
+      font-size: 9.2pt;
+      border: 1px solid var(--border-warm);
+      border-left: 4px solid var(--accent-moss);
+      background: var(--accent-moss-soft);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout.warn {
+      border-left-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--accent-rust);
+      background: var(--accent-rust-soft);
+    }
+
+    .callout strong {
+      color: var(--ink-main);
+    }
+
+    /* 雙欄比較 */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* 截圖展示框 */
+    .figure-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px;
+      margin: 8px 0 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .figure-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .figure-badge {
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: var(--accent-moss);
+      background: var(--accent-moss-soft);
+      border: 1px solid #C5DDD0;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .figure-img-wrap {
+      border: 1px solid var(--border-warm);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #FAF7F2;
+      text-align: center;
+    }
+
+    .figure-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 168mm;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .figure-img-wrap.compact img {
+      max-height: 118mm;
+    }
+
+    .figure-img-wrap.tall img {
+      max-height: 175mm;
+    }
+
+    /* 編號標註圖例 */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .legend-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 8.8pt;
+      line-height: 1.45;
+    }
+
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--accent-moss);
+      color: #FFFFFF;
+      font-size: 8pt;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .pin.amber {
+      background: var(--accent-amber);
+    }
+
+    /* 表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 8.8pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid var(--border-warm);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-tint);
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #FCFBF8;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-top: 6px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 9pt;
+      padding: 4px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 5px;
+    }
+
+    .toc-tag {
+      font-weight: 700;
+      color: var(--accent-moss);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="manual-shell">
+
+    <!-- ==================== 封面與總覽 ==================== -->
+    <section class="cover-banner">
+      <span class="cover-kicker">PPTXPDF_TO_MP4_WITHDIA 操作手冊</span>
+      <h1 class="cover-title">簡報轉有聲影片工作台 v1.0 使用指南</h1>
+      <p class="cover-subtitle">
+        將「準備素材 → NotebookLM 平行生簡報 → 人工挑頁與錯字修補 → 回傳最終 PDF 生口白 → 送入影片製作工坊」濃縮為單一本地網頁工作台與 2 個核心檢查點。
+      </p>
+      <div class="meta-strip">
+        <div class="meta-cell">
+          <span class="meta-label">啟動方式</span>
+          <span class="meta-value">雙擊 啟動工作台.bat</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">本地網址</span>
+          <span class="meta-value">127.0.0.1:8080</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">串接工坊埠位</span>
+          <span class="meta-value">127.0.0.1:8000</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">版面主題</span>
+          <span class="meta-value">深森林松綠 / 暖米白</span>
+        </div>
+      </div>
+    </section>
+
+    <h3>四階段端到端工作流程</h3>
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <span class="flow-step-tag">步驟 1A～1C</span>
+        <h4>起跑設定與選角</h4>
+        <p>確認 NBLM 連線、挑選 1～2 位內建角色定裝圖、決定簡報風格與口白參數，上傳素材並啟動。</p>
+      </div>
+      <div class="flow-node">
+        <span class="flow-step-tag">步驟 2</span>
+        <h4>NBLM 平行生簡報</h4>
+        <p>自動建立筆記本、產出 YAML 並依頁數上限分段，支援 1～5 批同時生成或手動匯入 PDF 備案。</p>
+      </div>
+      <div class="flow-node cp">
+        <span class="flow-step-tag">檢查點 1</span>
+        <h4>縮圖排頁＋補錯字</h4>
+        <p>跨 PDF 智慧去重、拖曳調整頁次、用吸色滴管與繁中字體遮罩錯字，匯出最終 PDF 與 PPTX。</p>
+      </div>
+      <div class="flow-node cp">
+        <span class="flow-step-tag">檢查點 2</span>
+        <h4>單一來源生口白</h4>
+        <p>只指定最終 PDF 來源生成逐頁口白、核對頁數對齊，一鍵送入「影片製作工坊」出片。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card-box">
+        <h3 style="margin-top:0;">首次使用與啟動步驟</h3>
+        <ol>
+          <li>確認本機已安裝 <strong>Python 3.12</strong>、<strong>ffmpeg</strong> 與 <code>notebooklm</code> CLI 登入憑證。</li>
+          <li>雙擊專案根目錄的 <code>啟動工作台.bat</code>，腳本會自動檢查 <code>.venv</code> 並開啟瀏覽器前往 <code>http://127.0.0.1:8080</code>。</li>
+          <li>畫面預設為護眼的「深森林松綠」暗色主題；點擊右上角<strong>「切換暖米白」</strong>即可切至本手冊採用的暖米白紙感介面。</li>
+          <li>若需將最終成品直接送出做影片，請確認並排目錄 <code>../影片製作工坊_精簡版</code> 完整存在（工作台會自動於 Port <code>8000</code> 靜默喚起，無須手動開黑窗）。</li>
+        </ol>
+      </div>
+      <div class="card-box">
+        <h3 style="margin-top:0;">手冊章節快速索引</h3>
+        <div class="toc-grid">
+          <div class="toc-item"><span class="toc-tag">第 1 章</span><span>頂部狀態與步驟 1A～1C 設定</span></div>
+          <div class="toc-item"><span class="toc-tag">第 2 章</span><span>步驟 2 平行進度與手動 PDF 備案</span></div>
+          <div class="toc-item"><span class="toc-tag">第 3 章</span><span>檢查點 1：排頁牆與錯字補丁</span></div>
+          <div class="toc-item"><span class="toc-tag">第 4 章</span><span>檢查點 2：口白對照與送入工坊</span></div>
+          <div class="toc-item"><span class="toc-tag">第 5 章</span><span>進階與手動降級工具箱</span></div>
+          <div class="toc-item"><span class="toc-tag">FAQ</span><span>常見問題排解與輸出路徑</span></div>
+        </div>
+        <div class="callout" style="margin-top:8px; margin-bottom:0;">
+          <strong>斷點續傳保護：</strong>每個專案的進度、批次 <code>artifact_id</code>、排序與補丁都即時原子寫入 <code>data/projects/&lt;專案ID&gt;/state.json</code>，關閉瀏覽器或重開工作台後皆可由步驟 2 右上角選單無縫接續。
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 第 1 章 ==================== -->
+    <div class="page-break"></div>
+    <div class="chapter-head">
+      <span class="chapter-num">第 1 章</span>
+      <h2>連線狀態檢查與起跑設定（步驟 1A～1C）</h2>
+    </div>
+
+    <p>進入工作台後，建議先確認頂部 <strong>NotebookLM 連線燈號</strong> 為綠燈「NBLM 已連線」，再依序完成「步驟 1A 角色挑選」、「步驟 1B 風格與口白參數」與「步驟 1C 素材上傳啟動」。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 1-1｜頂部狀態列與四階段流程導覽列</span>
+        <span class="figure-badge">連線與主題切換</span>
+      </div>
+      <div class="figure-img-wrap">
+        <img src="screenshots/01_topbar_stepper.png" alt="頂部狀態列與四階段導覽列" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>切換深森林／暖米白：</strong>即時切換護眼暗色與紙感淺色主題，設定會記憶於瀏覽器。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>NBLM 連線燈號與帳號：</strong>顯示目前登入的 Google 帳號；若出現憑證過期，請按右側「重新登入」。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>重新檢查／重新登入：</strong>登入完成後按「重新檢查」刷新綠燈狀態即可開始自動化任務。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>四階段導覽條：</strong>標示目前整體工作流順序，方便對照現在所在階段。</span></div>
+      </div>
+    </div>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 1-2｜步驟 1A：選擇簡報角色（14 種內建定裝圖，首位為中油歐力）</span>
+        <span class="figure-badge">單人／雙人自動連動</span>
+      </div>
+      <div class="figure-img-wrap">
+        <img src="screenshots/02_step1a_mascots.png" alt="步驟 1A 角色挑選圖庫" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>選角規則：</strong>點選 <strong>1 張</strong>自動設為「主角 A（單人講解）」；點選 <strong>2 張</strong>自動設為「主角 A + 主角 B（雙人對談）」。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>取消與替換：</strong>再點一次已選角色即可取消；若已選滿 2 位再點第 3 位，會自動替換「主角 B」。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>雙向同步：</strong>此處點選結果會即時同步至步驟 1B 的角色模式、主角下拉選單與「口白模式」。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>畫風鎖定：</strong>建立專案後，系統會自動把選中角色的定裝圖上傳至 NotebookLM，確保多批簡報畫風一致。</span></div>
+      </div>
+    </div>
+
+    <div class="page-break"></div>
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 1-3｜步驟 1B（視覺風格、畫風與口白參數）＆ 步驟 1C（素材上傳與啟動）</span>
+        <span class="figure-badge">起跑設定核心</span>
+      </div>
+      <div class="figure-img-wrap tall">
+        <img src="screenshots/03_step1b_1c_setup.png" alt="步驟 1B 與 1C 參數設定與上傳啟動" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>17 款視覺風格：</strong>預設「自動推導風格（讓 NBLM 自己決定）」，亦可指定商務、極簡、手繪等固定色票風格。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>4 種角色畫風實圖卡：</strong>點擊「2.5D 立體卡片」、「3D Q版柔光微縮模型風」、「扁平簡約」或「溫馨手繪水彩」即時切換。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>口白參數設定：</strong>可設定口白主題（留空沿用專案名）、講者身份、口語調性與單頁字數（預設 <code>50-300字</code>）。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>上傳素材與網址：</strong>支援多選上傳 <code>PDF / TXT / MD / DOCX</code>，也可一行一個貼入參考網頁 URL。</span></div>
+        <div class="legend-item"><span class="pin">5</span><span><strong>分段與平行批次：</strong>預設每組 <code>10 頁</code>、同時平行 <code>3 批</code>（可調 1～5 批）；若遇 NBLM 易限流可降為 1～2 批。</span></div>
+        <div class="legend-item"><span class="pin">6</span><span><strong>雙軌啟動按鈕：</strong>一般點擊綠色<strong>「建立並自動生成簡報（NBLM）」</strong>；若已有現成 PDF，可按「僅建立草稿」走手動匯入。</span></div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>實務建議：</strong>當簡報總頁數超過 12 頁時，系統會自動在第 2 批起加入「第 1 頁封面（風格錨點）」與「前一批最後一頁（銜接緩衝）」，藉此穩定多批生成的版面連貫性；這些重複頁會在檢查點 1 自動被標記剔除，無須人工預先刪除。
+    </div>
+
+    <!-- ==================== 第 2 章 ==================== -->
+    <div class="page-break"></div>
+    <div class="chapter-head">
+      <span class="chapter-num">第 2 章</span>
+      <h2>NBLM 平行自動生成與降級備案（步驟 2）</h2>
+    </div>
+
+    <p>點擊啟動後，工作台每 2 秒自動刷新一次任務狀態，依序完成：<strong>建立筆記本 → 上傳素材與角色圖 → 生成簡報規劃 YAML → 自動分段 → 平行送出多批簡報生成並下載 PDF</strong>。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 2-1｜步驟 2：任務進度監控、歷史專案切換與手動匯入 PDF 備案</span>
+        <span class="figure-badge">斷點續傳與降級</span>
+      </div>
+      <div class="figure-img-wrap">
+        <img src="screenshots/04_step2_batches.png" alt="步驟 2 任務進度與降級備案" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>歷史專案切換器：</strong>右上角下拉選單可隨時切換過去建立的專案，載入先前的批次、排頁、補丁與口白。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>專案階段燈號與續跑：</strong>顯示目前所在階段與 <code>Notebook ID</code>；若中途關閉或中斷，按「續跑自動化」即可從斷點繼續。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>批次進度列與雲端任務 ID：</strong>每批單獨顯示頁碼範圍、持久化雲端任務 <code>artifact_id</code>（如 <code>cb486b2a</code>）與下載結果 <code>batches/part_01.pdf</code>。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>手動匯入多份 PDF 備案：</strong>若遇到 NotebookLM 配額限流，可在網頁版生成後下載多份 PDF，直接於此匯入並跳進檢查點 1。</span></div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">批次常見狀態</th>
+          <th style="width: 38%;">發生原因說明</th>
+          <th style="width: 40%;">建議操作方式</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>done</code>（綠燈）</td>
+          <td>該批次簡報已成功由 NotebookLM 下載回本機 <code>batches/</code> 資料夾。</td>
+          <td>全部批次完成後，工作台會自動進入「檢查點 1」並拆解縮圖。</td>
+        </tr>
+        <tr>
+          <td>逾時 900 秒未完成</td>
+          <td>雲端生成時間較長，但 <code>artifact_id</code> 已寫入專案狀態檔。</td>
+          <td>點擊該批旁的<strong>「續等下載（免重生）」</strong>直接領回成品，不會重複消耗額度；僅在雲端真的失敗時才用強制重生。</td>
+        </tr>
+        <tr>
+          <td>連續遭遇限流 (Rate Limit)</td>
+          <td>短時間平行送出過多批次或帳號配額暫滿。</td>
+          <td>將「同時平行生成批次數」調為 1～2 批稍後按「續跑自動化」，或改用「降級備案：手動匯入多份 PDF」。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== 第 3 章 ==================== -->
+    <div class="page-break"></div>
+    <div class="chapter-head">
+      <span class="chapter-num">第 3 章</span>
+      <h2>檢查點 1：縮圖排頁牆與 Canvas 錯字遮罩補丁</h2>
+    </div>
+
+    <p>所有批次 PDF 就緒後，工作台會將每一頁轉為高解析圖檔，並<strong>僅在不同 PDF 之間</strong>執行 <code>dHash</code> 影像指紋比對，自動將跨批重複的錨點頁、銜接頁灰階剔除（同一份 PDF 內部絕不互比，避免誤殺相似排版頁）。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 3-1｜檢查點 1：縮圖排頁牆、跨 PDF 去重與匯出控制列</span>
+        <span class="figure-badge">排頁與去重</span>
+      </div>
+      <div class="figure-img-wrap tall">
+        <img src="screenshots/05_cp1_slide_grid.png" alt="檢查點 1 縮圖排頁牆" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>即時去重門檻滑桿（6～24）：</strong>預設 <code>16</code>。數值越大越寬鬆（剔除越多相似頁）；拖動滑桿可即時預覽灰階剔除結果。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>卡片排頁與剔除／救回：</strong>滑鼠直接<strong>拖曳卡片</strong>或點擊底部 <code>← / →</code> 微調順序；灰階重複頁隨時可按「救回」復原。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>補錯字入口：</strong>每張卡片右下角皆有「補錯字」按鈕，若有套用過補丁會顯示數量標記（例如 <code>補錯字(1)</code>）。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>儲存與合成成品：</strong>調整完畢後可按「儲存排序與補丁」，接著點擊綠色<strong>「合成最終 PDF ＆ PPTX 備份」</strong>產生檔案與下載連結。</span></div>
+      </div>
+    </div>
+
+    <div class="page-break"></div>
+    <h3>Canvas 錯字遮罩與疊字補丁編輯器</h3>
+    <p>AI 生成的簡報偶爾會出現少數錯別字或標點錯誤。點擊任一頁的<strong>「補錯字」</strong>即可開啟內建編輯器，無須開啟 Photoshop 或 PowerPoint 就能原位蓋掉錯字並疊上清晰繁中文字。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 3-2｜錯字補丁編輯器：吸色滴管、移動縮放與字體屬性設定</span>
+        <span class="figure-badge">無框線成品輸出</span>
+      </div>
+      <div class="figure-img-wrap">
+        <img src="screenshots/06_cp1_patch_modal.png" alt="Canvas 錯字補丁編輯器" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin amber">1</span><span><strong>拉框建立遮罩：</strong>確認上方「選取／移動／拉框」亮起，在畫布空白或錯字處按住左鍵拖曳拉出矩形補丁框。</span></div>
+        <div class="legend-item"><span class="pin amber">2</span><span><strong>吸色滴管對色：</strong>點一下「吸色滴管」，再點擊錯字周圍的簡報背景色，補丁底色就會與原圖無縫融合。</span></div>
+        <div class="legend-item"><span class="pin amber">3</span><span><strong>輸入文字與挑字體：</strong>於右側輸入「覆蓋文字」，可選用 <strong>6 款本機繁中字體</strong>（微軟正黑體、思源黑體、思源宋體、標楷體、細明體、微軟雅黑），並調整字級、對齊與粗體。</span></div>
+        <div class="legend-item"><span class="pin amber">4</span><span><strong>移動縮放與成品預覽：</strong>拖曳方塊可移位、拉動右下角方點可縮放；勾選「隱藏輔助框（預覽成品）」可確認無虛線框效果，最後按「套用並儲存」。</span></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>雙格式匯出貼心設計：</strong>按下「合成最終 PDF ＆ PPTX 備份」後，除了產生高解析 <code>final.pdf</code> 供下一關生口白與出片使用，系統還會同步產出一份 <code>final.pptx</code>，裡面的補丁文字是<strong>原生可編輯的 PowerPoint 文字方塊</strong>，方便日後在簡報軟體繼續微調。
+    </div>
+
+    <!-- ==================== 第 4 章 ==================== -->
+    <div class="page-break"></div>
+    <div class="chapter-head">
+      <span class="chapter-num">第 4 章</span>
+      <h2>檢查點 2：單一來源生口白與送入影片製作工坊</h2>
+    </div>
+
+    <p>合成最終 PDF 後，工作台會自動展開「檢查點 2」。此時請點擊<strong>「上傳最終 PDF 至 NBLM 生口白」</strong>——系統會將整理乾淨的 <code>final.pdf</code> 上傳回筆記本，並<strong>強制只指定這份 PDF 來源</strong>讓 NotebookLM 撰寫講稿，徹底避免原本多份草稿造成的頁數錯亂問題。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 4-1｜檢查點 2：逐頁口白編輯、縮圖對照與一鍵送入影片製作工坊</span>
+        <span class="figure-badge">頁數強校驗</span>
+      </div>
+      <div class="figure-img-wrap">
+        <img src="screenshots/07_cp2_narration.png" alt="檢查點 2 口白與逐頁對照審稿" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>生成與匯出口白：</strong>點「上傳最終 PDF 至 NBLM 生口白」等待自動回填；審稿微調後可按「儲存口白」或「下載口白.txt」。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>頁數對齊燈號：</strong>上方狀態膠囊會即時比對 <code>口白段數 / PDF 頁數</code>，完全一致時顯示綠燈（例如 <code>12 / 12 頁</code>）。</span></div>
+        <div class="legend-item"><span class="pin">3</span><span><strong>左右雙欄即時對照：</strong>左側編輯 <code>【第 X 頁：標題】...</code> 口白文字，右側會同步即時拆解並搭配每頁縮圖呈現，方便逐頁核對內容。</span></div>
+        <div class="legend-item"><span class="pin">4</span><span><strong>一鍵送入影片製作工坊：</strong>確認無誤後點綠色按鈕，系統將靜默啟動 Port <code>8000</code> 工坊（無黑窗）並把 PDF 與口白直接匯入開片；若特殊情況頁數不同但仍想送出，可勾選左側「忽略頁數差異仍強制送出」。</span></div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>口白格式規範：</strong>每頁段落須以 <code>【第 1 頁：標題】</code>（全形方括號＋頁碼）開頭。若您是手動貼上外部撰寫的講稿，只要保留這個頁碼標記格式，右側預覽清單與頁數校驗都會立即自動辨識對齊。
+    </div>
+
+    <!-- ==================== 第 5 章 ==================== -->
+    <div class="page-break"></div>
+    <div class="chapter-head">
+      <span class="chapter-num">第 5 章</span>
+      <h2>進階／手動降級工具箱與常見問題排解</h2>
+    </div>
+
+    <p>全自動流程正常運作時，頁面最底部的「進階／手動降級工具箱」預設為收折狀態；若遇雲端異常、想複製標準提示詞到 NotebookLM 網頁版手動操作，或需測試 YAML 分段結果，可點擊展開使用。</p>
+
+    <div class="figure-block">
+      <div class="figure-header">
+        <span>圖 5-1｜進階／手動降級工具箱（即時提示詞預覽 ＋ YAML 手動分段）</span>
+        <span class="figure-badge">手動降級備援</span>
+      </div>
+      <div class="figure-img-wrap compact">
+        <img src="screenshots/08_toolbox_fallback.png" alt="進階與手動降級工具箱" />
+      </div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="pin">1</span><span><strong>即時提示詞預覽：</strong>隨步驟 1A/1B 設定即時連動產生，提供「簡報 YAML 規劃」、「角色定裝生圖」、「逐頁口白」三組分頁可一鍵複製。</span></div>
+        <div class="legend-item"><span class="pin">2</span><span><strong>YAML 手動分段工作台：</strong>貼上從網頁版獲得的 <code>slide_planning</code> YAML 並選擇每組頁數上限，即可手動拆出各批提示詞分段。</span></div>
+      </div>
+    </div>
+
+    <h3>常見問題排解（FAQ）</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">常見狀況</th>
+          <th style="width: 72%;">排除方式與注意事項</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>頂部顯示未連線或認證過期</td>
+          <td>點擊右上角<strong>「重新登入」</strong>於彈出瀏覽器視窗完成 Google 帳號登入後，再按<strong>「重新檢查」</strong>確認綠燈。</td>
+        </tr>
+        <tr>
+          <td><code>dHash</code> 去重誤刪了不同內容頁</td>
+          <td>將檢查點 1 頂部的<strong>「去重門檻」</strong>滑桿往左調低（例如從 <code>16</code> 調至 <code>10</code>），或直接對被灰階的單張卡片按<strong>「救回」</strong>。</td>
+        </tr>
+        <tr>
+          <td>補丁文字在成品中沒生效</td>
+          <td>在編輯視窗按「套用並儲存」後，記得回到排頁牆按<strong>「合成最終 PDF ＆ PPTX 備份」</strong>重新輸出，成品檔案才會更新。</td>
+        </tr>
+        <tr>
+          <td>點「一鍵送入影片製作工坊」無反應</td>
+          <td>請確認本工作台的上一層目錄存在 <code>影片製作工坊_精簡版</code> 資料夾，且 Port <code>8000</code> 未被其他不明程式佔用；送入成功後可點按鈕旁的「前往影片製作工坊 (8000)」開啟分頁。</td>
+        </tr>
+        <tr>
+          <td>想備份或手動取用產出檔案</td>
+          <td>除了頁面上的下載按鈕外，所有專案成品皆存於 <code>data/projects/&lt;專案ID&gt;/outputs/</code>（內含 <code>final.pdf</code>、<code>final.pptx</code> 與 <code>口白.txt</code>）。</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</body>
+</html>

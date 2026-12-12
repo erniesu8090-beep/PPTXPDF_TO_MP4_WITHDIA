@@ -14,7 +14,8 @@
   - 完成 `frontend-suite` Mode C 9-Pass Redesign 與 **深森林松綠（Deep Forest Canopy）** 暗色主題（預設啟用，右上角可一鍵切換暖米白紙感）。
   - 已依 `SPEC.md` 搬移表將架構與契約整併至 `AGENTS.md`、`README.md` 與本檔，並將 `SPEC.md` 移入 Windows 回收筒完成完工收納。
   - 清理前後端已停用之自訂角色上傳殘留程式碼（`app.js`、`styles.css`、`main.py`、`pipeline.py`、`character_store.py` 移入回收筒）與 `nblm_client.py` 未用函式，並將 `data/characters/` 列入 `.gitignore` 完成 GitHub 首次推送。
-  - 驗證全數通過：`slop_lint.py --strict-reflex src\web`（FLOOR=0, REFLEX=0）、`node --check src/web/app.js`、`pytest`（23 passed）。
+  - 新增圖文並茂操作手冊（[簡報轉有聲影片工作台_操作手冊.pdf](簡報轉有聲影片工作台_操作手冊.pdf) 與 `docs/manual/` 暖米白實機截圖＋HTML 原檔）。
+  - 驗證全數通過：`slop_lint.py --strict-reflex src\web` 與 `docs\manual`（FLOOR=0, REFLEX=0）、`node --check src/web/app.js`、`pytest`（23 passed）。
 
 ## 後續可選擴充（v1.1+）
 - 如未來有跨機獨立攜帶需求，再評估是否將 `影片製作工坊_精簡版` 渲染引擎整併打包。
