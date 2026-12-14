@@ -11,6 +11,8 @@ from typing import Any
 
 import httpx
 
+from src.core.settings_store import resolve_workshop_python
+
 DEFAULT_WORKSHOP_URL = os.environ.get("WORKSHOP_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
@@ -41,11 +43,11 @@ async def ensure_workshop_running(
             "尚未偵測到「影片製作工坊_精簡版」運行中（http://127.0.0.1:8000），請先手動啟動後重試。"
         )
 
-    venv_py = workshop_dir / ".venv" / "Scripts" / "python.exe"
+    python_cmd, _ = resolve_workshop_python(workshop_dir)
     app_py = workshop_dir / "core" / "app.py"
-    if not venv_py.exists() or not app_py.exists():
+    if not python_cmd or not app_py.exists():
         raise RuntimeError(
-            f"找不到影片製作工坊的執行檔（{venv_py} 或 {app_py}），請手動開啟「啟動影片製作工坊.bat」後重試。"
+            f"找不到影片製作工坊的執行檔（Python 或 {app_py}），請手動開啟「啟動影片製作工坊.bat」後重試。"
         )
 
     creationflags = 0
@@ -55,7 +57,7 @@ async def ensure_workshop_running(
         )
 
     subprocess.Popen(
-        [str(venv_py), str(app_py)],
+        [python_cmd, str(app_py)],
         cwd=str(workshop_dir / "core"),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

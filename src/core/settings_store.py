@@ -4,8 +4,36 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from pathlib import Path
 from typing import Any
+
+
+def clean_path_str(raw: str | None) -> str:
+    """去除使用者貼上路徑時常見的前後空白與單／雙引號（如 Windows「複製路徑」）。"""
+    text = (raw or "").strip()
+    while len(text) >= 2 and text[0] == text[-1] and text[0] in ('"', "'"):
+        text = text[1:-1].strip()
+    return text.strip('"').strip("'").strip()
+
+
+def resolve_workshop_python(workshop_dir: Path) -> tuple[str | None, bool]:
+    """比照工坊啟動器依序尋找 Python：.venv → core/.venv → 系統 python。
+
+    回傳 (python_cmd, has_venv_python)。
+    """
+    candidates = [
+        workshop_dir / ".venv" / "Scripts" / "python.exe",
+        workshop_dir / "core" / ".venv" / "Scripts" / "python.exe",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate), True
+
+    sys_python = shutil.which("python")
+    if sys_python:
+        return sys_python, False
+    return None, False
 
 
 class SettingsStore:
@@ -36,7 +64,7 @@ class SettingsStore:
         except (OSError, json.JSONDecodeError):
             return defaults
 
-        workshop_dir = str(raw.get("workshop_dir") or "").strip() or defaults["workshop_dir"]
+        workshop_dir = clean_path_str(str(raw.get("workshop_dir") or "")) or defaults["workshop_dir"]
         workshop_url = (
             str(raw.get("workshop_url") or "").strip().rstrip("/") or defaults["workshop_url"]
         )
@@ -54,7 +82,7 @@ class SettingsStore:
         defaults = self._defaults()
 
         if workshop_dir is not None:
-            cleaned_dir = workshop_dir.strip()
+            cleaned_dir = clean_path_str(workshop_dir)
             current["workshop_dir"] = cleaned_dir or defaults["workshop_dir"]
         if workshop_url is not None:
             cleaned_url = workshop_url.strip().rstrip("/")
@@ -68,8 +96,8 @@ class SettingsStore:
 
     @staticmethod
     def inspect_workshop_dir(path_str: str) -> dict[str, Any]:
-        """檢查指定的影片製作工坊資料夾是否有效（含專屬 .venv 與 core/app.py）。"""
-        cleaned = (path_str or "").strip()
+        """檢查指定的影片製作工坊資料夾是否有效（含 core/app.py 與可用 Python）。"""
+        cleaned = clean_path_str(path_str)
         if not cleaned:
             return {
                 "exists": False,
@@ -77,15 +105,17 @@ class SettingsStore:
                 "has_app_py": False,
                 "valid": False,
                 "resolved_path": "",
+                "python_cmd": "",
             }
         target = Path(cleaned)
         exists = target.exists() and target.is_dir()
-        has_venv_python = (target / ".venv" / "Scripts" / "python.exe").exists() if exists else False
         has_app_py = (target / "core" / "app.py").exists() if exists else False
+        python_cmd, has_venv_python = resolve_workshop_python(target) if exists else (None, False)
         return {
             "exists": exists,
             "has_venv_python": has_venv_python,
             "has_app_py": has_app_py,
-            "valid": bool(exists and has_venv_python and has_app_py),
+            "valid": bool(exists and has_app_py and python_cmd),
             "resolved_path": str(target.resolve()) if exists else str(target),
+            "python_cmd": python_cmd or "",
         }

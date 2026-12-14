@@ -57,6 +57,42 @@ def test_settings_store_read_write_and_inspect(tmp_path: Path) -> None:
     assert bad_status["exists"] is False
 
 
+def test_settings_store_strips_quotes_and_supports_fallback_python(tmp_path: Path) -> None:
+    # 1. 貼上帶雙引號的路徑（Windows「複製路徑」）且工坊只有 core/app.py、沒有 .venv
+    no_venv_workshop = tmp_path / "workshop_no_venv"
+    (no_venv_workshop / "core").mkdir(parents=True)
+    (no_venv_workshop / "core" / "app.py").write_text("", encoding="utf-8")
+
+    store = SettingsStore(
+        settings_path=tmp_path / "settings_quotes.json",
+        default_workshop_dir=tmp_path / "default_ws",
+        default_workshop_url="http://127.0.0.1:8000",
+    )
+
+    quoted_input = f'  "{no_venv_workshop}"  '
+    saved = store.save(workshop_dir=quoted_input)
+    assert saved["workshop_dir"] == str(no_venv_workshop)
+    assert store.load()["workshop_dir"] == str(no_venv_workshop)
+
+    status = store.inspect_workshop_dir(quoted_input)
+    assert status["exists"] is True
+    assert status["has_app_py"] is True
+    assert status["has_venv_python"] is False
+    assert status["valid"] is True
+    assert bool(status["python_cmd"]) is True
+
+    # 2. 工坊把 .venv 放在 core/.venv 下也能偵測
+    core_venv_workshop = tmp_path / "workshop_core_venv"
+    (core_venv_workshop / "core" / ".venv" / "Scripts").mkdir(parents=True)
+    (core_venv_workshop / "core" / ".venv" / "Scripts" / "python.exe").write_text("", encoding="utf-8")
+    (core_venv_workshop / "core" / "app.py").write_text("", encoding="utf-8")
+
+    status_core = store.inspect_workshop_dir(f"'{core_venv_workshop}'")
+    assert status_core["valid"] is True
+    assert status_core["has_venv_python"] is True
+    assert status_core["python_cmd"].endswith(str(Path("core") / ".venv" / "Scripts" / "python.exe"))
+
+
 def test_api_settings_and_slide_picker_route(tmp_path: Path, monkeypatch) -> None:
     store = SettingsStore(
         settings_path=tmp_path / "settings.json",

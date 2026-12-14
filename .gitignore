@@ -8,6 +8,7 @@ __pycache__/
 logs/
 data/projects/
 data/characters/
+data/settings.json
 
 # Secrets & credentials
 .env
